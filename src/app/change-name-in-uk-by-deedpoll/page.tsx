@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import FormCta from "@/components/FormCta";
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -9,22 +10,62 @@ import { service } from '@/lib/services';
 
 const S = service('deed-poll');
 const PRICE = formatPrice(S.pricePence);
+
 const GOV_GUIDE = 'https://www.gov.uk/change-name-deed-poll';
 const GOV_CHILD = 'https://www.gov.uk/change-name-deed-poll/change-a-childs-name';
-const GOV_OWN = 'https://www.gov.uk/change-name-deed-poll/make-an-unenrolled-deed-poll';
+const GOV_OWN = 'https://www.gov.uk/change-name-deed-poll/make-unenrolled-deed-poll';
 const GOV_ENROL = 'https://www.gov.uk/change-name-deed-poll/enrol-a-deed-poll-with-the-courts';
 const GOV_PASSPORT = 'https://www.gov.uk/changing-passport-information';
 const GOV_DVLA = 'https://www.gov.uk/change-name-driving-licence';
-const link = 'text-[#1d70b8] underline underline-offset-2 hover:text-[#003078]';
+
+const link =
+  'text-[#1d70b8] underline underline-offset-2 hover:text-[#003078]';
 
 const faqs: FaqItem[] = [
-  { q: 'Is a deed poll made from a template legally valid?', a: 'Yes. An unenrolled deed poll is valid in England and Wales once you sign it in your old and new names in front of a witness. No court, solicitor or registration is needed.' },
-  { q: 'Who accepts it?', a: 'HM Passport Office, the DVLA, HMRC, the NHS and most UK banks accept a correctly worded unenrolled deed poll. A small number of organisations prefer an enrolled one, so check if you are unsure.' },
-  { q: 'How much does it cost?', a: `Filling in the template and previewing your deed poll is free. Downloading the ready-to-sign PDF is a one-off ${PRICE}. There is no subscription or account.` },
-  { q: 'Who can use this template?', a: 'British citizens aged 16 or over. The wording declares that you are a British citizen, so if you are not, get advice before using it.' },
-  { q: 'Can I change my child’s name with this template?', a: 'No. This template is for people aged 16 or over. For a child under 16, everyone with parental responsibility must agree; GOV.UK explains the process for changing a child’s name.' },
-  { q: 'What is the difference between an enrolled and an unenrolled deed poll?', a: 'An enrolled deed poll is registered with the High Court. It costs £53.05, you must be 18 or over, it can take several months, and your name change and address are published in The Gazette. An unenrolled deed poll, like this one, is not registered and you can use it as soon as it is signed. Most organisations accept it, but some banks, phone and energy companies may ask for an enrolled one.' },
-  { q: 'How many witnesses do I need?', a: 'Two. GOV.UK says both witnesses must be 18 or over. Some organisations will not accept a deed poll if a witness lives at your address or is a close relative, so ask a friend, neighbour or colleague instead.' },
+  {
+    q: 'Can I use a free deed poll template in the UK?',
+    a: 'Yes. You can write your own unenrolled deed poll using the wording published by GOV.UK. Our online template helps you enter your old name, new name and witness details and preview the document before downloading the formatted PDF.'
+  },
+  {
+    q: 'Is an unenrolled deed poll template legally valid?',
+    a: 'An unenrolled deed poll can be used as evidence of a name change once it has been correctly completed, dated and signed. GOV.UK provides instructions for making your own deed poll. Organisations may have their own evidence requirements, so check before submitting it.'
+  },
+  {
+    q: 'Can I print my deed poll at home?',
+    a: 'Yes. After completing the template, download the PDF and print it on A4 paper. Check all names, addresses and spellings before signing the document in front of your witnesses.'
+  },
+  {
+    q: 'How much does this deed poll template cost?',
+    a: `You can complete the form and preview your document for free. The ready-to-print PDF costs ${PRICE} as a one-off payment. There is no recurring subscription. You can also write your own deed poll using the free GOV.UK wording.`
+  },
+  {
+    q: 'How many witnesses are needed for an unenrolled deed poll?',
+    a: 'GOV.UK instructs you to use two witnesses aged 18 or over. Both witnesses should provide their names, addresses and signatures. Some organisations may not accept witnesses who live at the same address as you or are close relatives.'
+  },
+  {
+    q: 'What is the difference between an enrolled and unenrolled deed poll?',
+    a: 'An unenrolled deed poll is not registered with the courts and can be made yourself from age 16. An enrolled deed poll is registered with the High Court, is available to adults aged 18 or over, and places details of the name change and address on public record. Enrolling currently costs £53.05.'
+  },
+  {
+    q: 'Can I change my surname using a deed poll?',
+    a: 'Yes. A deed poll can be used to change your first name, middle name, surname or your full name. You can also add, remove or change the spelling of names, subject to the rules for acceptable names.'
+  },
+  {
+    q: 'Do I need a deed poll to change my surname after marriage?',
+    a: 'Usually not. You can generally use your marriage or civil partnership certificate as evidence when asking organisations to update your surname. Some organisations may request additional evidence.'
+  },
+  {
+    q: 'Can I use a deed poll to change my passport name?',
+    a: 'A deed poll can be evidence of a name change for a British passport application. HM Passport Office may also require evidence that you use your new name for official purposes. Check the current passport application requirements before applying.'
+  },
+  {
+    q: 'Can I use this template to change a child’s name?',
+    a: 'This template is designed for adults and young people aged 16 or over making their own unenrolled deed poll. Children under 16 need a different process involving parental responsibility and, where necessary, a court order. GOV.UK explains the requirements.'
+  },
+  {
+    q: 'Can I use an unenrolled deed poll outside England and Wales?',
+    a: 'The rules and procedures for changing your name differ between parts of the UK. This template is designed for the England and Wales process. If you were born in Scotland or live permanently overseas, check the applicable rules before using it.'
+  }
 ];
 
 export default function Page() {
@@ -32,128 +73,436 @@ export default function Page() {
     <>
       <Breadcrumbs items={[{ name: S.name, href: S.href }]} />
 
+      {/* Main page introduction */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-4">
+
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-          UK Deed Poll Template <span className="text-[#1d70b8]">to Change Your Name</span>
+          UK Deed Poll Template to Change Your Name
         </h1>
+
         <p className="text-lg sm:text-xl max-w-3xl text-gray-800">
-          Fill in our deed poll template with your old and new names and your witnesses. We set it out with the standard
-          wording UK organisations accept, ready to print and sign.
+          Create an unenrolled deed poll using our online template.
+          Enter your current name, the name you want to use and your
+          witness details. Preview your document for free, then download
+          a printable PDF to check, print and sign.
         </p>
+
         <ul className="flex flex-wrap gap-x-6 gap-y-2 font-bold text-sm md:text-base">
           <li>✓ England and Wales</li>
-          <li>✓ Accepted by HM Passport Office and DVLA</li>
-          <li>✓ Free preview · {PRICE} to download</li>
+          <li>✓ Unenrolled deed poll</li>
+          <li>✓ Free online preview</li>
+          <li>✓ Printable A4 PDF</li>
         </ul>
-        <FormCta href="#create-deed-poll" label="Fill in your deed poll" note="Free preview. Takes about 2 minutes." />
+
+        <FormCta
+          href="#create-deed-poll"
+          label="Create your deed poll"
+          note="Free preview · No subscription"
+        />
+
         <p className="text-sm text-gray-600 max-w-3xl">
-          There is no official government deed poll form for an unenrolled deed poll; this is our template. You can also
-          write your own using the guidance on <a href={GOV_GUIDE} rel="noopener" className={link}>GOV.UK</a>.
+          This is an independent deed poll template, not an official
+          government form. You can also make your own document using
+          the free wording and instructions published on{' '}
+          <a href={GOV_GUIDE} rel="noopener noreferrer" className={link}>
+            GOV.UK
+          </a>.
         </p>
       </section>
 
-      <DeedPollForm embedded heading="Fill in your deed poll" />
+      {/* Interactive deed poll form */}
+      <DeedPollForm
+        embedded
+        heading="Create your unenrolled deed poll"
+      />
 
-      <article className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-14 text-base sm:text-lg leading-relaxed space-y-4">
-        <h2 className="text-2xl sm:text-3xl font-bold">What happens after you fill in the template</h2>
+      <article className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-14 text-base sm:text-lg leading-relaxed space-y-5">
+
+        {/* How it works */}
+        <h2 className="text-2xl sm:text-3xl font-bold">
+          How to make a deed poll using this template
+        </h2>
+
+        <p>
+          A deed poll is a document used to formally record your decision
+          to give up your previous name and use a new one. An unenrolled
+          deed poll does not need to be registered with the courts.
+          If you are aged 16 or over, you can make your own in England
+          and Wales.
+        </p>
+
         <ol className="list-decimal pl-6 space-y-2">
-          <li><strong>Preview for free.</strong> Check every name and spelling before you pay.</li>
-          <li><strong>Download your PDF ({PRICE}).</strong> It is correctly worded and ready to print on A4.</li>
-          <li><strong>Sign in your old and new names</strong> in front of two witnesses aged 18 or over who don&apos;t live with you and aren&apos;t close relatives.</li>
-          <li><strong>Start updating records.</strong> Begin with your passport and driving licence, then your bank, HMRC and GP.</li>
+          <li>
+            <strong>Enter your current name.</strong> Provide your full
+            existing name, including middle names where applicable.
+          </li>
+          <li>
+            <strong>Enter your new name.</strong> Check the spelling
+            carefully, including any changes to your first name,
+            middle name or surname.
+          </li>
+          <li>
+            <strong>Add your witness details.</strong> GOV.UK requires
+            two witnesses aged 18 or over for its own deed poll process.
+          </li>
+          <li>
+            <strong>Preview your document.</strong> Check every detail
+            before downloading.
+          </li>
+          <li>
+            <strong>Download and print.</strong> Get your PDF for
+            printing on A4 paper.
+          </li>
+          <li>
+            <strong>Sign your deed poll.</strong> Follow the signing
+            instructions and have both witnesses sign the document.
+          </li>
         </ol>
 
-        <h2 className="text-2xl sm:text-3xl font-bold pt-4">What a deed poll must say</h2>
+        <FormCta
+          href="#create-deed-poll"
+          label="Start your deed poll"
+          note={`Free preview · ${PRICE} for the PDF`}
+        />
+
+        {/* Free printable template */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Free printable deed poll template
+        </h2>
+
         <p>
-          A deed poll is a legal promise to use your new name. The template states that you abandon your former name, will
-          use your new name at all times, and require everyone to address you by it. Those three statements are the
-          evidence HM Passport Office, the DVLA, HMRC, the NHS and banks look for. It follows the wording{' '}
-          <a href={GOV_OWN} rel="noopener" className={link}>GOV.UK gives for making your own deed poll</a>.
+          If you are looking for a free printable deed poll template,
+          you have two options. You can write your own document using
+          the sample wording on GOV.UK, or use an online template to
+          organise your information into a ready-to-print document.
         </p>
 
-        <h2 className="text-2xl sm:text-3xl font-bold pt-4">Rules for your new name</h2>
-        <p>You can change any part of your name, add or remove names or hyphens, or change the spelling. Your new name must:</p>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>be pronounceable</li>
-          <li>not include numbers, symbols or punctuation, unless it is a hyphenated name or an established name such as O&apos;Hara</li>
-          <li>not be offensive or against the public interest</li>
+        <p>
+          Our template provides an online preview before payment.
+          The downloadable PDF is formatted for A4 printing and
+          contains the information entered in the form.
+        </p>
+
+        <p>
+          There is no requirement to purchase a template to change
+          your name. GOV.UK provides free instructions and example
+          wording for people making their own unenrolled deed poll.
+          Read the{' '}
+          <a href={GOV_OWN} rel="noopener noreferrer" className={link}>
+            official instructions for making an unenrolled deed poll
+          </a>.
+        </p>
+
+        {/* Document contents */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          What information should a deed poll contain?
+        </h2>
+
+        <p>
+          A properly prepared deed poll should clearly identify your
+          previous name and the new name you intend to use. It should
+          also record your declaration and the details of the people
+          witnessing your signature.
+        </p>
+
+        <p>
+          GOV.UK provides example wording for a name change deed.
+          It includes a declaration that you have given up your
+          previous name and adopted your new name for all purposes.
+          The document also records the signing date and signatures.
+        </p>
+
+        <ul className="list-disc pl-6 space-y-2">
+          <li>Your previous full name.</li>
+          <li>Your new full name.</li>
+          <li>Your address.</li>
+          <li>The declaration adopting your new name.</li>
+          <li>The date the deed is signed.</li>
+          <li>The signatures of you and your witnesses.</li>
         </ul>
+
+        {/* Name requirements */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          What names can you choose?
+        </h2>
+
         <p>
-          A deed poll can&apos;t be used just to change which letters are capitals, or to change a title such as Mr, Mrs,
-          Dr or Sir. You don&apos;t need one to take your spouse&apos;s or civil partner&apos;s surname: your marriage or civil
-          partnership certificate is enough.
+          You can use a deed poll to change your first name, middle
+          name or surname. You can also add or remove names, change
+          the spelling or introduce a hyphenated surname.
         </p>
 
-        <h2 className="text-2xl sm:text-3xl font-bold pt-4">Unenrolled or enrolled deed poll?</h2>
+        <p>
+          GOV.UK states that your new name must be pronounceable,
+          must not be offensive or against the public interest,
+          and must not contain numbers or symbols. There are
+          exceptions for recognised punctuation in established
+          names, such as O’Hara, and hyphenated names.
+        </p>
+
+        <p>
+          A deed poll cannot be used simply to change capitalisation
+          or change a title such as Mr, Mrs, Sir or Doctor.
+          See the{' '}
+          <a href={GOV_GUIDE} rel="noopener noreferrer" className={link}>
+            GOV.UK name change guidance
+          </a>{' '}
+          for the full requirements.
+        </p>
+
+        {/* Enrolled vs unenrolled */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Unenrolled vs enrolled deed poll
+        </h2>
+
+        <p>
+          When changing your name, you may come across two types
+          of deed poll. The main difference is whether your name
+          change is registered with the courts.
+        </p>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-base border-collapse">
-            <caption className="sr-only">Unenrolled and enrolled deed polls compared</caption>
+            <caption className="sr-only">
+              Comparison of unenrolled and enrolled deed polls
+            </caption>
             <thead>
               <tr className="border-b-2 border-[#0b0c0c]">
-                <th scope="col" className="py-2 pr-4"></th>
-                <th scope="col" className="py-2 pr-4">Unenrolled (this template)</th>
-                <th scope="col" className="py-2">Enrolled</th>
+                <th scope="col" className="py-3 pr-4">Feature</th>
+                <th scope="col" className="py-3 pr-4">
+                  Unenrolled
+                </th>
+                <th scope="col" className="py-3">
+                  Enrolled
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b border-gray-300"><th scope="row" className="py-2 pr-4">Minimum age</th><td className="py-2 pr-4">16</td><td className="py-2">18 (or a parent applying for a child)</td></tr>
-              <tr className="border-b border-gray-300"><th scope="row" className="py-2 pr-4">Cost</th><td className="py-2 pr-4">{PRICE} to download, or free if you write your own</td><td className="py-2">£53.05 court fee</td></tr>
-              <tr className="border-b border-gray-300"><th scope="row" className="py-2 pr-4">How long</th><td className="py-2 pr-4">Usable as soon as it is signed</td><td className="py-2">Several months</td></tr>
-              <tr className="border-b border-gray-300"><th scope="row" className="py-2 pr-4">Public record</th><td className="py-2 pr-4">No</td><td className="py-2">Yes, published in The Gazette with your address</td></tr>
+              <tr className="border-b border-gray-300">
+                <th scope="row" className="py-3 pr-4">Minimum age</th>
+                <td className="py-3 pr-4">16</td>
+                <td className="py-3">18</td>
+              </tr>
+              <tr className="border-b border-gray-300">
+                <th scope="row" className="py-3 pr-4">Registration</th>
+                <td className="py-3 pr-4">Not registered with the courts</td>
+                <td className="py-3">Registered with the High Court</td>
+              </tr>
+              <tr className="border-b border-gray-300">
+                <th scope="row" className="py-3 pr-4">Cost</th>
+                <td className="py-3 pr-4">Free if you make your own</td>
+                <td className="py-3">£53.05 court fee</td>
+              </tr>
+              <tr className="border-b border-gray-300">
+                <th scope="row" className="py-3 pr-4">Public record</th>
+                <td className="py-3 pr-4">No</td>
+                <td className="py-3">Yes, generally published in The Gazette</td>
+              </tr>
+              <tr className="border-b border-gray-300">
+                <th scope="row" className="py-3 pr-4">Processing time</th>
+                <td className="py-3 pr-4">Can be used after signing</td>
+                <td className="py-3">Can take several months</td>
+              </tr>
             </tbody>
           </table>
         </div>
+
         <p>
-          Some banks, mobile phone and energy companies may only accept an enrolled deed poll, so check with them if you
-          are unsure. See <a href={GOV_ENROL} rel="noopener" className={link}>enrolling a deed poll on GOV.UK</a>.
+          An unenrolled deed poll is sufficient for many everyday
+          name-change purposes. However, some banks, mobile phone
+          providers and energy companies may require an enrolled
+          document. Contact the organisation before deciding which
+          type to make.
         </p>
 
-        <h2 className="text-2xl sm:text-3xl font-bold pt-4">Who can&apos;t use this template</h2>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>Children under 16. Everyone with parental responsibility must agree, and the deed poll is made by a solicitor or agency, or enrolled.</li>
-          <li>People born in Scotland, who follow different rules for changing a name.</li>
-          <li>People who live permanently overseas, who can&apos;t change their name by deed poll.</li>
-        </ul>
         <p>
-          If you are a registered offender, you must tell the police about your name change. Not doing so is a criminal
-          offence.
+          Read the{' '}
+          <a href={GOV_ENROL} rel="noopener noreferrer" className={link}>
+            GOV.UK guide to enrolling a deed poll
+          </a>{' '}
+          if you are considering registering your name change.
         </p>
 
-        <h2 className="text-2xl sm:text-3xl font-bold pt-4">Who to tell once it is signed</h2>
-        <ul className="list-disc pl-6 space-y-1">
-          <li>HM Passport Office, to <a href={GOV_PASSPORT} rel="noopener" className={link}>change the name on your passport</a></li>
-          <li>DVLA, to <a href={GOV_DVLA} rel="noopener" className={link}>change the name on your driving licence</a> and vehicle log book</li>
-          <li>HMRC and your employer, for tax and National Insurance</li>
-          <li>Your bank, building society and pension providers</li>
-          <li>Your GP surgery, council (for council tax and the electoral register) and utility companies</li>
-        </ul>
+        {/* Passport use case - secondary intent */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Using your deed poll to update your passport
+        </h2>
+
         <p>
-          Changing a child&apos;s name has different rules; see the{' '}
-          <a href={GOV_CHILD} rel="noopener" className={link}>GOV.UK guidance on changing a child&apos;s name</a>. Need a
-          different document? See our <Link href="/" className={link}>other UK forms</Link>.
+          If you have changed your name and want your British passport
+          to show your new details, you may be able to use your signed
+          deed poll as evidence of the change.
         </p>
+
+        <p>
+          HM Passport Office may also ask for evidence that you use
+          your new name for official purposes. A deed poll alone
+          should not be assumed to satisfy every passport application
+          requirement.
+        </p>
+
+        <p>
+          Before applying, check the latest{' '}
+          <a href={GOV_PASSPORT} rel="noopener noreferrer" className={link}>
+            GOV.UK passport name change requirements
+          </a>.
+        </p>
+
+        {/* DVLA use case */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Updating your driving licence after a name change
+        </h2>
+
+        <p>
+          After changing your name, you should update your driving
+          licence and other relevant DVLA records. Check the current
+          application instructions to find out which supporting
+          documents you need to provide.
+        </p>
+
+        <p>
+          Visit the{' '}
+          <a href={GOV_DVLA} rel="noopener noreferrer" className={link}>
+            official DVLA name change service
+          </a>{' '}
+          for details of how to update your driving licence.
+        </p>
+
+        {/* Other organisations */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Where else should you update your name?
+        </h2>
+
+        <p>
+          Once you have signed your deed poll, make a list of
+          organisations that hold your personal details. Their
+          individual evidence requirements may differ.
+        </p>
+
+        <ul className="list-disc pl-6 space-y-2">
+          <li>Bank and building society accounts.</li>
+          <li>HMRC and National Insurance records.</li>
+          <li>Your employer and payroll department.</li>
+          <li>GP surgery and NHS records.</li>
+          <li>Pension and insurance providers.</li>
+          <li>Driving licence and vehicle records.</li>
+          <li>Utility providers and council records.</li>
+        </ul>
+
+        {/* Eligibility */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Who can use this unenrolled deed poll template?
+        </h2>
+
+        <p>
+          This template is designed for individuals aged 16 or over
+          who are making their own unenrolled deed poll under the
+          England and Wales process.
+        </p>
+
+        <p>
+          Different procedures apply in the following situations:
+        </p>
+
+        <ul className="list-disc pl-6 space-y-2">
+          <li>
+            <strong>Children under 16:</strong> A parent or person
+            with parental responsibility must follow the applicable
+            child name-change procedure.
+          </li>
+          <li>
+            <strong>People aged 16 or 17:</strong> They can make
+            their own unenrolled deed poll, but cannot enrol it
+            with the High Court as an adult.
+          </li>
+          <li>
+            <strong>People born in Scotland:</strong> Different
+            name-change procedures apply.
+          </li>
+          <li>
+            <strong>Permanent residents overseas:</strong> They
+            cannot change their name by deed poll under the
+            GOV.UK procedure.
+          </li>
+        </ul>
+
+        <p>
+          If you are changing a child's name, read the{' '}
+          <a href={GOV_CHILD} rel="noopener noreferrer" className={link}>
+            official guidance for changing a child's name
+          </a>{' '}
+          before proceeding.
+        </p>
+
+        <p>
+          If you are a registered sex, violent or terrorist offender,
+          specific police notification requirements apply. GOV.UK
+          explains these requirements in its name-change guidance.
+        </p>
+
+        {/* Final CTA */}
+        <h2 className="text-2xl sm:text-3xl font-bold pt-4">
+          Create and print your deed poll
+        </h2>
+
+        <p>
+          You can use the form above to enter your previous and new
+          names, check your information and preview your deed poll.
+          Once everything is correct, download the PDF and follow
+          the signing instructions.
+        </p>
+
         <p className="text-sm text-gray-600">
-          Wording and rules checked against GOV.UK on{' '}
-          <time dateTime={S.lastReviewed}>{formatDate(S.lastReviewed)}</time>.
+          This website provides an independent document preparation
+          service and does not represent HM Courts and Tribunals
+          Service or HM Passport Office. The information is general
+          guidance, not legal advice.
+        </p>
+
+        <p className="text-sm text-gray-600">
+          Guidance checked against GOV.UK on{' '}
+          <time dateTime={S.lastReviewed}>
+            {formatDate(S.lastReviewed)}
+          </time>.
         </p>
       </article>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <FormCta href="#create-deed-poll" label="Fill in your deed poll now" />
+        <FormCta
+          href="#create-deed-poll"
+          label="Create your deed poll"
+          note="Preview your document before downloading."
+        />
       </div>
 
-      <Faq items={faqs} heading="Deed poll template questions" />
+      <Faq
+        items={faqs}
+        heading="Deed poll template: frequently asked questions"
+      />
 
       <StructuredData
         data={{
           '@context': 'https://schema.org',
           '@type': 'Service',
           name: S.name,
-          serviceType: 'Unenrolled deed poll name change document',
+          serviceType: 'Unenrolled deed poll document preparation',
+          description:
+            'Create an unenrolled deed poll using an online template. Preview your name change document and download a printable PDF.',
           url: `${site.url}${S.href}`,
-          areaServed: { '@type': 'AdministrativeArea', name: 'England and Wales' },
-          provider: { '@id': `${site.url}/#organization` },
-          offers: { '@type': 'Offer', price: (S.pricePence / 100).toFixed(2), priceCurrency: 'GBP', availability: 'https://schema.org/InStock', url: `${site.url}${S.href}` },
+          areaServed: {
+            '@type': 'AdministrativeArea',
+            name: 'England and Wales'
+          },
+          provider: {
+            '@id': `${site.url}/#organization`
+          },
+          offers: {
+            '@type': 'Offer',
+            price: (S.pricePence / 100).toFixed(2),
+            priceCurrency: 'GBP',
+            availability: 'https://schema.org/InStock',
+            url: `${site.url}${S.href}`
+          }
         }}
       />
     </>

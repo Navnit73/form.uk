@@ -18,6 +18,7 @@ type ChargeKey = (typeof CHARGES)[number][0];
 const money = (v: string) => v.replace(/[£,\s]/g, '');
 const isMoney = (v: string) => /^\d+(\.\d{1,2})?$/.test(money(v));
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 const initial = {
   tenants: '',
@@ -57,11 +58,29 @@ function problemsFor(d: Data): string[] {
     if (!d.agentName.trim()) p.push("Enter the agent's name.");
     p.push(...addressProblems(d.agentAddress, "agent's address"));
   }
-  if (!isMoney(d.currentRent)) p.push('Enter the current rent as an amount, for example 950.00.');
-  if (!isMoney(d.newRent)) p.push('Enter the proposed new rent as an amount.');
+  if (d.landlordEmail.trim() && !isEmail(d.landlordEmail)) p.push("Enter a valid email address for the landlord, or leave it blank.");
+  if (d.hasAgent && d.agentEmail.trim() && !isEmail(d.agentEmail)) p.push("Enter a valid email address for the agent, or leave it blank.");
+  if (!isMoney(d.currentRent) || Number(money(d.currentRent)) <= 0) p.push('Enter the current rent as an amount, for example 950.00.');
+  if (!isMoney(d.newRent) || Number(money(d.newRent)) <= 0) p.push('Enter the proposed new rent as an amount.');
+  else if (isMoney(d.currentRent) && Number(money(d.newRent)) <= Number(money(d.currentRent)))
+    p.push('The proposed new rent must be higher than the current rent. Form 4A is only for rent increases.');
   if (!isDate(d.tenancyStart)) p.push('Enter the date the tenancy started.');
   if (!isDate(d.served)) p.push('Enter the date the tenant will receive the notice.');
   if (!isDate(d.newRentStart)) p.push('Choose the date the new rent starts.');
+  // ISO "YYYY-MM-DD" strings compare correctly as plain strings.
+  if (isDate(d.tenancyStart) && isDate(d.served) && d.served < d.tenancyStart)
+    p.push('The notice date must be on or after the date the tenancy started.');
+  if (isDate(d.lastIncrease)) {
+    if (isDate(d.tenancyStart) && d.lastIncrease < d.tenancyStart) p.push('The most recent rent increase must be on or after the date the tenancy started.');
+    if (isDate(d.served) && d.lastIncrease > d.served) p.push('The most recent rent increase must be before the date the tenant receives this notice.');
+  }
+  if (isDate(d.firstIncreaseAfter2003)) {
+    if (d.firstIncreaseAfter2003 <= '2003-02-11') p.push('The first rent increase after 11 February 2003 must be after that date. Leave it blank if there was none.');
+    if (!d.lastIncrease) p.push('You gave a first increase after 11 February 2003, so also enter the date of the most recent rent increase.');
+    else if (d.firstIncreaseAfter2003 > d.lastIncrease) p.push('The first increase after 11 February 2003 cannot be later than the most recent increase.');
+  }
+  if (isDate(d.dateSigned) && isDate(d.served) && d.dateSigned > d.served)
+    p.push('The date of signing must be on or before the date the tenant receives the notice.');
   if (isDate(d.tenancyStart) && isDate(d.served) && isDate(d.newRentStart))
     p.push(...checkRentStart(rentInput(d), d.newRentStart));
   for (const [k, label] of CHARGES) {

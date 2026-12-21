@@ -68,7 +68,7 @@ export default function DeedPollForm({
     skipValidation: false
   });
 
-  const [errors, setErrors] = useState<{field: string, message: string}[]>([]);
+  const [errors, setErrors] = useState<{field: string, message: string, soft?: boolean}[]>([]);
   const [showErrors, setShowErrors] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
@@ -92,7 +92,7 @@ export default function DeedPollForm({
   }, []);
 
   const validate = (data = formData, disallowBlanks = false) => {
-    const validationErrors: {field: string, message: string}[] = [];
+    const validationErrors: {field: string, message: string, soft?: boolean}[] = [];
 
     if(disallowBlanks) {
       if(data.oldName === '') validationErrors.push({ field: 'oldName', message: 'The "old name" field is blank.' });
@@ -108,17 +108,20 @@ export default function DeedPollForm({
     if(data.newName !== '' && data.oldName !== '' && data.newName === data.oldName) 
       validationErrors.push({ field: 'newName', message: 'The "old name" and "new name" are the same.' });
     
-    if(data.oldName !== '' && !data.oldName.match(/\S+\s+\S+/)) validationErrors.push({ field: 'oldName', message: 'Your old name looks like it only contains one name. If that\'s correct, that\'s fine, but please check!' });
-    if(data.newName !== '' && !data.newName.match(/\S+\s+\S+/)) validationErrors.push({ field: 'newName', message: 'Your new name looks like it only contains one name.' });
-    if(data.newName !== '' && !data.newName.match(/^[a-z\s\-\']+$/i)) validationErrors.push({ field: 'newName', message: 'Your new name contains characters that don\'t appear in the Latin alphabet. This isn\'t necessarily a problem, but your name may be adapted for use in some contexts.' });
+    // soft: advice only, shown but doesn't stop the user going to the preview.
+    if(data.oldName !== '' && !data.oldName.match(/\S+\s+\S+/)) validationErrors.push({ field: 'oldName', soft: true, message: 'Your old name looks like it only contains one name. If that\'s correct, that\'s fine, but please check!' });
+    if(data.newName !== '' && !data.newName.match(/\S+\s+\S+/)) validationErrors.push({ field: 'newName', soft: true, message: 'Your new name looks like it only contains one name. If that\'s correct, that\'s fine.' });
+    // Latin letters incl. accents (À–ɏ), plus hyphens, straight/curly apostrophes and full stops (e.g. "St. Clair").
+    if(data.newName !== '' && !data.newName.match(/^[a-z\u00C0-\u024F\s\-'\u2019.]+$/i)) validationErrors.push({ field: 'newName', soft: true, message: 'Your new name contains characters that don\'t appear in the Latin alphabet. This isn\'t necessarily a problem, but your name may be adapted for use in some contexts.' });
     
     for (const k of TEXT_FIELDS) {
       const bad = badChars(data[k]);
       if (bad.length) validationErrors.push({ field: k, message: `These characters can't be printed in the PDF: ${bad.join(' ')}. Please use the nearest plain letter (for example L for Ł).` });
     }
 
-    const suspectedOldFirstName = data.oldName.split(' ')[0];
-    const suspectedNewFirstName = data.newName.split(' ')[0];
+    const firstName = (name: string) => name.trim().split(/\s+/)[0].toLowerCase();
+    const suspectedOldFirstName = firstName(data.oldName);
+    const suspectedNewFirstName = firstName(data.newName);
     
     if(data.oldName && data.newName && suspectedOldFirstName !== suspectedNewFirstName && !data.firstNameChanged) {
       validationErrors.push({ field: 'firstNameChanged', message: 'It looks like you\'ve changed your first name, but not ticked the "I\'ve changed my first name" box.' });
@@ -128,7 +131,7 @@ export default function DeedPollForm({
     }
 
     setErrors(validationErrors);
-    return validationErrors.length === 0;
+    return validationErrors.every(e => e.soft);
   };
 
   useEffect(() => {
@@ -187,8 +190,9 @@ export default function DeedPollForm({
     router.push(`/preview`);
   };
 
-  const isInvalid = (id: string) => showErrors && errors.some(e => e.field === id);
-  const fieldErrors = (id: string) => showErrors ? errors.filter(e => e.field === id) : [];
+  const blocking = errors.filter(e => !e.soft);
+  const isInvalid = (id: string) => showErrors && blocking.some(e => e.field === id);
+  const fieldErrors = (id: string) => errors.filter(e => e.field === id && (showErrors || e.soft));
   const inputClassName = (id: string) => `w-full border-2 px-3 py-2 text-base focus:ring-2 outline-none transition-all ${isInvalid(id) ? 'border-red-600 focus:border-red-600 focus:ring-red-200' : 'border-[#0b0c0c] focus:border-[#1d70b8] focus:ring-[#1d70b8]'}`;
   const linkClassName = 'text-[#1d70b8] underline underline-offset-2 hover:text-[#003078]';
 
@@ -272,10 +276,10 @@ export default function DeedPollForm({
           </div>
         </Section>
 
-        {showErrors && errors.length > 0 && (
+        {showErrors && blocking.length > 0 && (
           <article id="deed-poll-validation-errors" className="bg-red-50 border-l-4 border-red-600 p-4">
             <p className="font-bold text-red-700 mb-2">
-              Please check {errors.length === 1 ? '1 thing' : `${errors.length} things`} highlighted above.
+              Please check {blocking.length === 1 ? '1 thing' : `${blocking.length} things`} highlighted above.
             </p>
             <label htmlFor="skip-validation" className="flex items-center gap-2 cursor-pointer text-red-700 text-sm font-medium">
               <input type="checkbox" id="skip-validation" checked={formData.skipValidation} onChange={handleChange} className="w-5 h-5 border-2 border-red-600 cursor-pointer" />

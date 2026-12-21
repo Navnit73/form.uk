@@ -78,7 +78,7 @@ export function earliestRentStart(input: RentStartInput): { date: string; reason
 export function checkRentStart(input: RentStartInput, start: string): string[] {
   const problems: string[] = [];
   const { date: earliest } = earliestRentStart(input);
-  if (Temporal.PlainDate.compare(D(start), D(earliest)) < 0) problems.push(`The new rent can't start before ${earliest}.`);
+  if (Temporal.PlainDate.compare(D(start), D(earliest)) < 0) problems.push(`The new rent can't start before ${toLongDate(earliest)}.`);
   if (nextPeriodStart(input.tenancyStart, input.frequency, start) !== start)
     problems.push('The new rent must start on the first day of a tenancy period (Note A4).');
   return problems;
