@@ -6,7 +6,7 @@ import { services } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: `Who runs ${site.name}, how we keep our UK forms accurate, and what we are (and are not).`,
+  description: `Who runs ${site.name}, how we check our UK legal and benefit forms against GOV.UK, and why we are an independent service, not a law firm or government body.`,
   alternates: { canonical: "/about-us" },
   openGraph: { ...ogBase, title: `About ${site.name}`, url: `${site.url}/about-us` },
 };

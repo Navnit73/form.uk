@@ -8,6 +8,7 @@ export type Service = {
   audience: string;
   summary: string;
   pricePence: number;
+  lastReviewed: string; // YYYY-MM-DD. Bump only when this page or its form is re-checked against GOV.UK.
 };
 
 export const services: Service[] = [
@@ -20,6 +21,7 @@ export const services: Service[] = [
     summary:
       "Fill in the official DWP AA1A claim form with every question explained in plain English. Download it ready to sign and post.",
     pricePence: 799,
+    lastReviewed: "2026-12-21",
   },
   {
     id: "form-4a",
@@ -30,6 +32,7 @@ export const services: Service[] = [
     summary:
       "Propose a new rent under section 13. We fill in the official GOV.UK Form 4A and check the notice period and start date for you.",
     pricePence: 999,
+    lastReviewed: "2026-12-21",
   },
   {
     id: "form-3a",
@@ -40,6 +43,7 @@ export const services: Service[] = [
     summary:
       "Seek possession on the correct grounds. We fill in the official GOV.UK Form 3A with the legal wording and work out the earliest court date.",
     pricePence: 1499,
+    lastReviewed: "2026-12-21",
   },
   {
     id: "deed-poll",
@@ -50,6 +54,7 @@ export const services: Service[] = [
     summary:
       "Create a correctly worded, unenrolled deed poll to change your name. Accepted by HM Passport Office, DVLA, HMRC and UK banks.",
     pricePence: 799,
+    lastReviewed: "2026-12-21",
   },
 ];
 

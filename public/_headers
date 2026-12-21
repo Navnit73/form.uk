@@ -1,0 +1,13 @@
+# Cloudflare static-asset headers (copied to out/ at build).
+# No CSP yet: PayPal, Google Analytics and Clarity need a tested allowlist first.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/forms/*
+  X-Robots-Tag: noindex

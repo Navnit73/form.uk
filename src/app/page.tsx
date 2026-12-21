@@ -70,7 +70,7 @@ export default function Home() {
           a few questions, preview your document for free, and download a print-ready PDF.
         </p>
         <ul className="flex flex-wrap gap-x-6 gap-y-2 font-bold text-sm md:text-base">
-          {["Official GOV.UK forms where they exist", "Free preview", "One-off price, no subscription"].map((t) => (
+          {["Official GOV.UK forms where they exist", "Free preview", `From ${formatPrice(Math.min(...services.map((s) => s.pricePence)))}, one-off, no subscription`].map((t) => (
             <li key={t} className="flex items-center gap-2">
               <svg className="text-[#00703c] w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="white" d="M16.707 8.293a1 1 0 00-1.414 0L10 13.586 7.707 11.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l6-6a1 1 0 000-1.414z"/></svg>
               {t}
@@ -103,7 +103,7 @@ export default function Home() {
                   <span className="text-sm text-gray-700">Free preview · {formatPrice(s.pricePence)} to download</span>
                   <Link
                     href={s.href}
-                    className="inline-flex bg-[#00703c] hover:bg-[#005a30] text-white font-bold py-2 px-5 rounded-lg transition-colors"
+                    className="inline-flex items-center min-h-11 bg-[#00703c] hover:bg-[#005a30] text-white font-bold py-2 px-5 rounded-lg transition-colors"
                     aria-label={`Start: ${s.name}`}
                   >
                     Start →
@@ -204,6 +204,7 @@ export default function Home() {
               name: site.name,
               description: site.description,
               inLanguage: "en-GB",
+              publisher: { "@id": `${site.url}/#organization` },
             },
             {
               "@type": "ItemList",

@@ -5,7 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq, { type FaqItem } from "@/components/Faq";
 import StructuredData from "@/components/StructuredData";
 import Form4ATool from "@/components/forms/Form4ATool";
-import { formatPrice, ogBase, site } from "@/lib/site";
+import { formatDate, formatPrice, ogBase, site } from "@/lib/site";
 import { service } from "@/lib/services";
 
 const S = service("form-4a");
@@ -98,7 +98,7 @@ export default function Form4APage() {
         </p>
 
         <h2 className="text-2xl sm:text-3xl font-bold pt-2">The three date rules</h2>
-        <p>The start date in question 4.6 must meet all three requirements in section 13(2):</p>
+        <p>The start date in question 4.6 must meet all three requirements in <a href="https://www.legislation.gov.uk/ukpga/1988/50/section/13" rel="noopener" className={link}>section 13(2) of the Housing Act 1988</a>:</p>
         <ol className="list-decimal pl-6 space-y-2">
           <li><strong>Two months&apos; notice.</strong> The tenant must receive the notice at least two months before the new rent starts.</li>
           <li><strong>52 weeks between increases.</strong> The first increase can&apos;t start until 52 weeks after the tenancy began, and later increases must be at least 52 weeks apart. If the 52-week date falls more than six days before the anniversary of the first increase after 11 February 2003, it becomes 53 weeks.</li>
@@ -138,7 +138,7 @@ export default function Form4APage() {
         </div>
         <p className="text-sm text-gray-600">
           Form checked against GOV.UK on{" "}
-          <time dateTime={site.lastReviewed}>{new Date(site.lastReviewed).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time>.
+          <time dateTime={S.lastReviewed}>{formatDate(S.lastReviewed)}</time>.
           Crown copyright form reproduced under the Open Government Licence v3.0.
         </p>
       </article>
@@ -158,8 +158,8 @@ export default function Form4APage() {
           description: DESCRIPTION,
           url: `${site.url}${S.href}`,
           areaServed: { "@type": "AdministrativeArea", name: "England" },
-          provider: { "@type": "Organization", name: site.name, url: site.url },
-          offers: { "@type": "Offer", price: (S.pricePence / 100).toFixed(2), priceCurrency: "GBP", url: `${site.url}${S.href}` },
+          provider: { "@id": `${site.url}/#organization` },
+          offers: { "@type": "Offer", price: (S.pricePence / 100).toFixed(2), priceCurrency: "GBP", availability: "https://schema.org/InStock", url: `${site.url}${S.href}` },
         }}
       />
     </>

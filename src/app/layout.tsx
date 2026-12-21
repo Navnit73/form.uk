@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import StructuredData from "@/components/StructuredData";
 import { site } from "@/lib/site";
 
 const geistSans = Geist({
@@ -16,6 +17,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  preload: false, // only used for the PayPal order reference after payment
 });
 
 export const metadata: Metadata = {
@@ -103,7 +105,7 @@ export default function RootLayout({
         </a>
 
         {/* Microsoft Clarity */}
-        <Script id="clarity-script" strategy="afterInteractive">
+        <Script id="clarity-script" strategy="lazyOnload">
           {`(function(c,l,a,r,i,t,y){
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
             t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
@@ -114,21 +116,23 @@ export default function RootLayout({
         {/* Google Analytics */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-J1MBSHGTHD"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`window.dataLayer=window.dataLayer||[];
           function gtag(){dataLayer.push(arguments);}
           gtag('js',new Date());
           gtag('config','G-J1MBSHGTHD',{anonymize_ip:true});`}
         </Script>
 
-        {/* Organisation schema — site-wide */}
-        <Script id="org-schema" type="application/ld+json">
-          {JSON.stringify({
+        {/* Organisation schema, site-wide and in the static HTML. Pages reference it by @id. */}
+        <StructuredData
+          data={{
             "@context": "https://schema.org",
             "@type": "Organization",
+            "@id": `${site.url}/#organization`,
             name: site.name,
+            logo: `${site.url}/android-chrome-512x512.png`,
             legalName: site.legalName || undefined,
             url: site.url,
             email: site.email,
@@ -144,8 +148,8 @@ export default function RootLayout({
                   sameAs: site.author.linkedin ? [site.author.linkedin] : undefined,
                 }
               : undefined,
-          })}
-        </Script>
+          }}
+        />
 
         <Header />
         <main className="flex-1 w-full" id="main-content">

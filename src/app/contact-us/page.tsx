@@ -1,10 +1,11 @@
 
+import Link from "next/link";
 import { ogBase, site } from "@/lib/site";
 
 export const metadata = {
   openGraph: { ...ogBase, title: `Contact Us | ${site.name}`, url: `${site.url}/contact-us` },
   title: "Contact Us",
-  description: `Get in touch with ${site.name} for support or feedback.`,
+  description: `Contact ${site.name} by email for help with a form, a payment or a download, to report a mistake in a document, or to send feedback.`,
   alternates: {
     canonical: "/contact-us",
     languages: {
@@ -40,17 +41,20 @@ export default function ContactUs() {
           </>
         )}
 
-        <h2 className="text-2xl font-bold mt-8 mb-4">Technical Issues & Open Source</h2>
         <p>
-          {site.name} is an open-source project. If you are experiencing technical difficulties, would like to report a bug, or have a suggestion for improving the site, you can raise an issue or submit a pull request on our GitHub repository.
+          Include your PayPal order reference if your question is about a payment or download. For problems with a
+          purchase, see your rights in our <Link href="/terms-and-conditions" className="text-[#1d70b8] font-medium underline underline-offset-2">terms and conditions</Link>.
         </p>
-        <p>
-          <a href="https://github.com/Navnit73/deedpoll" target="_blank" rel="noopener noreferrer" className="text-[#1d70b8] font-medium underline underline-offset-2">Report an issue on GitHub</a>
-        </p>
-        
+
         <h2 className="text-2xl font-bold mt-8 mb-4">Postal Address</h2>
         <p>
           {site.address || "As an online-only service, we do not maintain a public office for physical correspondence. All communications should be directed to the email address provided above."}
+        </p>
+
+        <h2 className="text-2xl font-bold mt-8 mb-4">Website bugs</h2>
+        <p>
+          Found a bug on the website? You can also{" "}
+          <a href="https://github.com/Navnit73/deedpoll" target="_blank" rel="noopener noreferrer" className="text-[#1d70b8] font-medium underline underline-offset-2">report it on GitHub</a>.
         </p>
       </div>
     </div>

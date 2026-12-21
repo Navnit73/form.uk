@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { PaymentButton } from '@/components/payment/PaymentButton';
+import dynamic from 'next/dynamic';
+// PayPal's SDK wrapper loads only when the pay step renders, not with the form page.
+const PaymentButton = dynamic(() => import('@/components/payment/PaymentButton').then((m) => m.PaymentButton), { ssr: false });
 import SupplyConsent from '@/components/payment/SupplyConsent';
 import { downloadBlob } from '@/lib/pdf';
 import { formatPrice, site } from '@/lib/site';

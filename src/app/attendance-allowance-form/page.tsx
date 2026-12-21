@@ -5,7 +5,7 @@ import FormCta from "@/components/FormCta";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
 import AttendanceAllowanceTool from "@/components/forms/AttendanceAllowanceTool";
-import { formatPrice, ogBase, site } from "@/lib/site";
+import { formatDate, formatPrice, ogBase, site } from "@/lib/site";
 import { service } from "@/lib/services";
 
 const S = service("attendance-allowance");
@@ -86,6 +86,9 @@ export default function AttendanceAllowancePage() {
           <a href="#claim-helper" className={btn}>Fill in the form</a>
           <a href={GOV_ONLINE} rel="noopener" className={`${btn} !bg-[#1d70b8] hover:!bg-[#003078]`}>Apply free on GOV.UK</a>
         </div>
+        <p className="text-sm text-gray-700 -mt-3">
+          Our form-filling: free preview, {formatPrice(S.pricePence)} to download the completed AA1A. Applying on GOV.UK is free.
+        </p>
         <p className="text-sm text-gray-700">
           {site.author.name && <>By{" "}
             {site.author.linkedin
@@ -93,9 +96,7 @@ export default function AttendanceAllowancePage() {
               : site.author.name}
             {site.author.role && `, ${site.author.role}`} · </>}
           Last reviewed against GOV.UK on{" "}
-          <time dateTime={site.lastReviewed}>
-            {new Date(site.lastReviewed).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
-          </time>
+          <time dateTime={S.lastReviewed}>{formatDate(S.lastReviewed)}</time>
         </p>
         <p className="text-sm text-gray-600 max-w-3xl">
           This is an independent guide. We are not DWP or GOV.UK and we do not submit claims for you. Attendance
@@ -251,9 +252,9 @@ export default function AttendanceAllowancePage() {
           serviceType: "Attendance Allowance claim form completion",
           description: DESCRIPTION,
           url: `${site.url}${S.href}`,
-          areaServed: [{ "@type": "Country", name: "England" }, { "@type": "Country", name: "Wales" }],
-          provider: { "@type": "Organization", name: site.name, url: site.url },
-          offers: { "@type": "Offer", price: (S.pricePence / 100).toFixed(2), priceCurrency: "GBP", url: `${site.url}${S.href}` },
+          areaServed: { "@type": "AdministrativeArea", name: "England and Wales" },
+          provider: { "@id": `${site.url}/#organization` },
+          offers: { "@type": "Offer", price: (S.pricePence / 100).toFixed(2), priceCurrency: "GBP", availability: "https://schema.org/InStock", url: `${site.url}${S.href}` },
         }}
       />
     </div>

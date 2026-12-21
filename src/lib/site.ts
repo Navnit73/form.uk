@@ -24,10 +24,11 @@ export const site = {
     bio: "", // TODO 1–2 sentences on relevant experience
     linkedin: "", // TODO full LinkedIn URL
   },
-  lastReviewed: "2026-12-21", // update when you re-check facts against GOV.UK
 };
 
 export const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+export const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // Shared Open Graph fields. A page's own `openGraph` replaces the root layout's entirely,
 // so every page spreads this in to keep the site name and share image.

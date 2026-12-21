@@ -5,7 +5,7 @@ import { services } from '@/lib/services';
 export const metadata = {
   openGraph: { ...ogBase, title: `Terms and Conditions | ${site.name}`, url: `${site.url}/terms-and-conditions` },
   title: "Terms and Conditions",
-  description: `Terms and conditions for using ${site.name}.`,
+  description: `Terms for using ${site.name}: what you get when you buy a completed PDF form, refunds under the Consumer Rights Act 2015, and the limits of our service.`,
   alternates: {
     canonical: "/terms-and-conditions",
     languages: {

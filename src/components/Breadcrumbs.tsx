@@ -15,7 +15,7 @@ export default function Breadcrumbs({ items }: { items: { name: string; href: st
               {i === trail.length - 1 ? (
                 <span aria-current="page" className="text-gray-900">{item.name}</span>
               ) : (
-                <Link href={item.href} className="underline underline-offset-2 hover:text-[#1d70b8]">{item.name}</Link>
+                <Link href={item.href} className="inline-flex items-center min-h-11 underline underline-offset-2 hover:text-[#1d70b8]">{item.name}</Link>
               )}
             </li>
           ))}

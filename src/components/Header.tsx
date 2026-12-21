@@ -35,7 +35,7 @@ export default function Header() {
 
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="lg:hidden text-white hover:text-gray-300 p-1.5 rounded focus:outline-none focus:ring-2 focus:ring-[#ffdd00]"
+          className="lg:hidden text-white hover:text-gray-300 p-2.5 rounded focus:outline-none focus:ring-2 focus:ring-[#ffdd00]"
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-menu"
           aria-label="Toggle navigation menu"

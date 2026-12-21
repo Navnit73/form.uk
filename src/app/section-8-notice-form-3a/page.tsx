@@ -5,7 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq, { type FaqItem } from "@/components/Faq";
 import StructuredData from "@/components/StructuredData";
 import Form3ATool from "@/components/forms/Form3ATool";
-import { formatPrice, ogBase, site } from "@/lib/site";
+import { formatDate, formatPrice, ogBase, site } from "@/lib/site";
 import { service } from "@/lib/services";
 
 const S = service("form-3a");
@@ -101,7 +101,8 @@ export default function Form3APage() {
         <h2 className="text-2xl sm:text-3xl font-bold">Section 8 after the Renters&apos; Rights Act</h2>
         <p>
           From 1 May 2026, private tenancies in England are periodic and section 21 no longer exists. To get a property
-          back, a landlord serves Form 3A on one or more of the grounds in Schedule 2 to the Housing Act 1988, then applies
+          back, a landlord serves Form 3A on one or more of the grounds in{" "}
+          <a href="https://www.legislation.gov.uk/ukpga/1988/50/schedule/2" rel="noopener" className={link}>Schedule 2 to the Housing Act 1988</a>, then applies
           to the county court if the tenant doesn&apos;t leave. The notice itself doesn&apos;t end the tenancy; only a court order does.
         </p>
 
@@ -151,7 +152,7 @@ export default function Form3APage() {
         </div>
         <p className="text-sm text-gray-600">
           Form and grounds wording checked against GOV.UK on{" "}
-          <time dateTime={site.lastReviewed}>{new Date(site.lastReviewed).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time>.
+          <time dateTime={S.lastReviewed}>{formatDate(S.lastReviewed)}</time>.
           Crown copyright, reproduced under the Open Government Licence v3.0.
         </p>
       </article>
@@ -171,8 +172,8 @@ export default function Form3APage() {
           description: DESCRIPTION,
           url: `${site.url}${S.href}`,
           areaServed: { "@type": "AdministrativeArea", name: "England" },
-          provider: { "@type": "Organization", name: site.name, url: site.url },
-          offers: { "@type": "Offer", price: (S.pricePence / 100).toFixed(2), priceCurrency: "GBP", url: `${site.url}${S.href}` },
+          provider: { "@id": `${site.url}/#organization` },
+          offers: { "@type": "Offer", price: (S.pricePence / 100).toFixed(2), priceCurrency: "GBP", availability: "https://schema.org/InStock", url: `${site.url}${S.href}` },
         }}
       />
     </>
