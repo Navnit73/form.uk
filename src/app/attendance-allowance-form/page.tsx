@@ -60,6 +60,71 @@ const FAQ = [
   },
 ];
 
+const GUIDE = [
+  {
+    h2: "Sending Your Attendance Allowance Form",
+    items: [
+      { h3: "Can I send the form by normal post?", p: "Yes. You can return your completed form using the freepost envelope supplied by the Department for Work and Pensions (DWP). However, some applicants prefer to use tracked or signed-for delivery for additional peace of mind. Keep a copy of your completed application and any supporting documents before sending them." },
+      { h3: "Should I use tracked delivery?", p: "Tracked delivery can provide proof that your application was posted and delivered. Although you can use the freepost envelope provided by the DWP, keeping a copy of your application and evidence is recommended." },
+      { h3: "Can I hand the form in at a Jobcentre?", p: "Some people have reported handing benefit-related paperwork to their local Jobcentre. However, procedures can vary. Contact the relevant office beforehand to confirm whether it accepts these forms and whether you can obtain a receipt." },
+    ],
+  },
+  {
+    h2: "Applying Online: What Happens Next",
+    items: [
+      { h3: "Is the online application the complete claim?", p: "Not necessarily. Depending on the application service available in your area, you may initially provide basic personal and medical information before being asked for further details. Follow the instructions provided by the DWP and check whether additional information or a questionnaire is required." },
+      { h3: "What happens after I apply online?", p: "After submitting an initial application, the DWP may contact you for further information or send you a questionnaire. You may need to explain how your health conditions affect everyday activities, personal care and nighttime needs. Keep an eye on your post and respond within the stated deadlines." },
+    ],
+  },
+  {
+    h2: "Claiming on Behalf of a Parent",
+    items: [
+      { h3: "Can someone fill in the form on behalf of a parent?", p: "Yes. A family member, friend or carer can help an applicant complete the form by explaining their daily difficulties and care requirements. The information should accurately reflect the applicant’s circumstances. Where someone completes the application on another person’s behalf, follow the relevant signing and authorisation instructions." },
+      { h3: "Can I complete a Mandatory Reconsideration on behalf of my mother or father?", p: "A family member can help prepare a Mandatory Reconsideration request and explain why the original decision should be reconsidered. Include details of the applicant’s care needs and any additional supporting evidence. Follow the DWP’s instructions about signatures and authority to act on the applicant’s behalf." },
+    ],
+  },
+  {
+    h2: "If Your Claim Is Rejected",
+    items: [
+      { h3: "What should I do if my application is rejected?", p: "If your application is refused, read the decision letter carefully. You can usually ask the DWP for a Mandatory Reconsideration if you disagree with the decision. Explain which parts of the decision you believe are incorrect and provide additional information or medical evidence where available. Check the deadline stated in your decision letter." },
+      { h3: "Can I request a Statement of Reasons?", p: "You can contact the DWP to request an explanation of the decision. A Statement of Reasons can help you understand how the decision-maker considered your application. This may help you identify areas that need addressing in a Mandatory Reconsideration." },
+    ],
+  },
+  {
+    h2: "Health Conditions and Daily Care Needs",
+    items: [
+      { h3: "Does it depend on a diagnosis or on daily care needs?", p: "The benefit is primarily assessed according to how a person’s disability or health condition affects their need for help or supervision. Having a particular diagnosis does not automatically guarantee an award. Explain the practical difficulties experienced with everyday activities and the assistance required." },
+      { h3: "Does arthritis qualify for Attendance Allowance?", p: "Arthritis can be relevant to a claim when it creates significant care or supervision needs. For example, joint pain, stiffness and restricted movement may make washing, dressing, getting around the home or using the toilet difficult. Explain the actual assistance needed rather than simply naming the condition." },
+      { h3: "Does COPD qualify?", p: "COPD may support a claim when it causes difficulties that result in a need for help or supervision. For example, breathlessness and fatigue may affect washing, dressing and moving around the home. Describe how frequently these difficulties occur and what assistance is required." },
+      { h3: "Is it based only on incontinence?", p: "No. The benefit is not exclusively about incontinence. Assessment can consider a range of personal care and supervision needs, including washing, dressing, eating, taking medication, communication and help during the night." },
+      { h3: "Does nighttime care affect eligibility?", p: "Yes. Nighttime care needs can be relevant when assessing entitlement. Explain whether the applicant needs help getting out of bed, using the toilet, taking medication, changing position or managing other difficulties during the night. Include how frequently assistance is required." },
+      { h3: "How should I describe washing difficulties?", p: "Describe exactly what happens when the applicant tries to wash or bathe. Explain whether they need physical assistance, supervision, help getting in and out of the bath or shower, or support because of pain, weakness, breathlessness or unsteadiness. Include whether the activity takes longer or creates safety concerns." },
+    ],
+  },
+  {
+    h2: "Medical Evidence to Include",
+    items: [
+      { h3: "What medical evidence should I include?", p: "Supporting evidence may include relevant GP information, consultant letters, hospital discharge summaries, specialist reports, occupational therapist assessments and details of prescribed treatments or aids. Choose evidence that helps explain how the person’s condition affects their daily care needs." },
+      { h3: "Can an occupational therapist’s report help my claim?", p: "An occupational therapist’s report may provide useful supporting evidence. It can describe difficulties with everyday activities, mobility, personal care and the equipment or assistance required. Include relevant findings where they help demonstrate the applicant’s needs." },
+    ],
+  },
+  {
+    h2: "Getting Free Help With the Form",
+    items: [
+      { h3: "Should I pay someone to complete my form?", p: "You do not necessarily need to pay a private company to complete your form. Free assistance may be available through organisations such as Age UK, Citizens Advice and local welfare rights services. You can also ask the DWP whether a Visiting Officer can help. If considering a paid service, check its fees, terms and reputation carefully." },
+      { h3: "Can Age UK help with my application?", p: "Age UK may provide information and benefits advice to older people, including assistance with benefit applications. The availability of practical form-filling support depends on the local Age UK service. Contact your local branch to ask what assistance is available." },
+      { h3: "Can Citizens Advice help with an appeal?", p: "Citizens Advice can provide guidance about benefit entitlement, applications and challenging decisions. Local services may also help you understand the Mandatory Reconsideration process and identify other welfare rights support." },
+      { h3: "Can a DWP Visiting Officer help complete the form?", p: "In some circumstances, the DWP may arrange a Visiting Officer to assist someone who has difficulty completing an application independently. Availability depends on individual circumstances and local arrangements. Contact the DWP to ask whether this support is available." },
+    ],
+  },
+  {
+    h2: "Attendance Allowance and Pension Credit",
+    items: [
+      { h3: "Does it affect Pension Credit?", p: "Attendance Allowance itself is not counted as income for Pension Credit calculations. However, receiving it may help someone qualify for additional Pension Credit amounts if they meet the relevant severe disability conditions. Eligibility also depends on other circumstances, including income and savings." },
+    ],
+  },
+];
+
 const btn =
   "inline-flex items-center justify-center bg-[#00703c] hover:bg-[#005a30] text-white font-bold py-3 px-6 text-lg rounded-lg transition-colors";
 const link = "text-[#1d70b8] underline underline-offset-2 hover:text-[#003078]";
@@ -220,6 +285,18 @@ export default function AttendanceAllowancePage() {
           </p>
         </div>
       </section>
+
+      {GUIDE.map((sec) => (
+        <section key={sec.h2} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 text-base sm:text-lg">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4">{sec.h2}</h2>
+          {sec.items.map((it) => (
+            <div key={it.h3} className="mb-6">
+              <h3 className="text-xl font-bold mb-2">{it.h3}</h3>
+              <p>{it.p}</p>
+            </div>
+          ))}
+        </section>
+      ))}
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <FormCta href="#claim-helper" label="Fill in your Attendance Allowance form" />
