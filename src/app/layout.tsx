@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { site } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,17 +19,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://deedpolluk.uk"),
-
-  // 54 characters — within the 50–60 target
+  metadataBase: new URL(site.url),
   title: {
-    template: "%s | Deed Poll UK",
-    default: "Deed Poll UK — Change Your Name Legally Online",
+    template: `%s | ${site.name}`,
+    default: site.title,
   },
-
-  // 146 characters — within the 120–160 target
-  description:
-    "Create a legally valid UK deed poll online in minutes. Change your first name, surname, or full name and update your passport, driving licence, and bank accounts.",
+  description: site.description,
+  authors: site.author.name ? [{ name: site.author.name, url: site.author.linkedin || undefined }] : undefined,
 
   alternates: {
     canonical: "/",
@@ -52,28 +49,19 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    siteName: "Deed Poll UK",
-    title: "Deed Poll UK — Change Your Name Legally Online",
-    description:
-      "Create a legally valid UK deed poll online in minutes. Change your first name, surname, or full name and update your passport, driving licence, and bank accounts.",
-    url: "https://deedpolluk.uk",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Deed Poll UK — Change Your Name Legally Online",
-      },
-    ],
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    url: site.url,
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: site.title }],
     locale: "en_GB",
     type: "website",
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Deed Poll UK — Change Your Name Legally Online",
-    description:
-      "Create a legally valid UK deed poll online in minutes. Change your first name, surname, or full name and update your passport, driving licence, and bank accounts.",
+    title: site.title,
+    description: site.description,
     images: ["/og-image.jpg"],
   },
 
@@ -140,24 +128,23 @@ export default function RootLayout({
         <Script id="org-schema" type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "LegalService",
-            name: "Deed Poll UK",
-            url: "https://deedpolluk.uk",
-            logo: "https://deedpolluk.uk/og-image.jpg",
-            description:
-              "Official UK deed poll service. Create a legally valid deed poll online to change your name in the UK.",
-            address: {
-              "@type": "PostalAddress",
-              addressCountry: "GB",
-            },
-            areaServed: {
-              "@type": "Country",
-              name: "United Kingdom",
-              identifier: "GB",
-            },
-            inLanguage: "en-GB",
-            priceRange: "£",
-            serviceType: "Deed Poll",
+            "@type": "Organization",
+            name: site.name,
+            legalName: site.legalName || undefined,
+            url: site.url,
+            email: site.email,
+            telephone: site.phone || undefined,
+            address: site.address || undefined,
+            description: site.description,
+            areaServed: { "@type": "Country", name: "United Kingdom", identifier: "GB" },
+            founder: site.author.name
+              ? {
+                  "@type": "Person",
+                  name: site.author.name,
+                  jobTitle: site.author.role || undefined,
+                  sameAs: site.author.linkedin ? [site.author.linkedin] : undefined,
+                }
+              : undefined,
           })}
         </Script>
 

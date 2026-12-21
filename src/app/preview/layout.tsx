@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: "Preview Your Deed Poll | Deed Poll UK",
+  title: "Preview Your Deed Poll",
   description: "Preview your generated deed poll.",
   robots: {
     index: false,

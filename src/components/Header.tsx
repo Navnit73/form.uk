@@ -2,6 +2,9 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { site } from '@/lib/site';
+
+const APPLY = 'https://apply-for-attendance-allowance.dwp.gov.uk/';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -16,30 +19,32 @@ export default function Header() {
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
           <Link href="/" className="text-xl sm:text-2xl font-bold tracking-tight hover:underline underline-offset-4 decoration-2">
-            Deed Poll UK
+            {site.name}
           </Link>
         </div>
 
         {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center gap-5 font-bold text-sm">
           
-          <Link
-            href="/change-name-in-uk-by-deedpoll"
-            className="bg-[#00703c] hover:bg-[#005a30] text-white px-4 py-2 rounded font-bold text-sm transition-colors shadow-sm flex items-center gap-1.5"
+          <Link href="/contact-us" className="hover:underline underline-offset-4">Contact</Link>
+          <a
+            href={APPLY}
+            rel="noopener"
+            className="bg-[#00703c] hover:bg-[#005a30] text-white px-4 py-2 rounded font-bold text-sm transition-colors shadow-sm"
           >
-            <span>Create Your Deed Poll</span>
-            <span className="text-[10px] bg-emerald-800 text-emerald-100 px-1.5 py-0.5 rounded font-extrabold uppercase">Free Preview</span>
-          </Link>
+            Apply on GOV.UK
+          </a>
         </nav>
 
         {/* Medium Screen Menu (Tablets) */}
         <nav className="hidden md:flex lg:hidden items-center gap-4 font-bold text-sm">
-          <Link
-            href="/change-name-in-uk-by-deedpoll"
+          <a
+            href={APPLY}
+            rel="noopener"
             className="bg-[#00703c] hover:bg-[#005a30] text-white px-3 py-1.5 rounded font-bold text-xs"
           >
-            Create Deed Poll
-          </Link>
+            Apply on GOV.UK
+          </a>
         </nav>
 
         {/* Mobile menu button */}
@@ -63,14 +68,16 @@ export default function Header() {
       {isMobileMenuOpen && (
         <div className="md:hidden bg-[#161718] border-t border-gray-800 px-4 py-5 space-y-4 shadow-xl">
           <nav className="flex flex-col space-y-3 font-bold text-base">
-            <Link
-              href="/change-name-in-uk-by-deedpoll"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="bg-[#00703c] text-white text-center py-2.5 px-4 rounded-lg flex items-center justify-center gap-2"
-            >
-              <span>Create Your Deed Poll</span>
-              <span className="text-[10px] bg-emerald-800 text-emerald-100 px-1.5 py-0.5 rounded font-extrabold">Free Preview</span>
+            <Link href="/contact-us" onClick={() => setIsMobileMenuOpen(false)} className="py-1">
+              Contact
             </Link>
+            <a
+              href={APPLY}
+              rel="noopener"
+              className="bg-[#00703c] text-white text-center py-2.5 px-4 rounded-lg"
+            >
+              Apply on GOV.UK
+            </a>
           </nav>
         </div>
       )}

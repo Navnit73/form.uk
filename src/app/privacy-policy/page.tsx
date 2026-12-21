@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { site } from '@/lib/site';
 
 export const metadata = {
-  title: "Privacy Policy | Deed Poll UK",
+  title: "Privacy Policy",
   description:
-    "How Deed Poll UK handles your data, including cookies, analytics, advertising and payments, and your rights under UK GDPR.",
+    `How ${site.name} handles your data, including cookies, analytics, advertising and payments, and your rights under UK GDPR.`,
   alternates: {
     canonical: "/privacy-policy",
     languages: {
@@ -21,7 +22,7 @@ export default function PrivacyPolicy() {
 
       <div className="prose prose-lg text-gray-800 space-y-6">
         <p>
-          This policy explains what information Deed Poll UK (deedpolluk.uk) collects when you use the website, why we
+          This policy explains what information {site.legalName || site.name} ({site.url.replace("https://", "")}) collects when you use the website, why we
           collect it, and the choices you have. We aim to collect as little personal data as possible.
         </p>
 

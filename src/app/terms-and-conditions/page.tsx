@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { site } from '@/lib/site';
 
 export const metadata = {
-  title: "Terms and Conditions | Deed Poll UK",
-  description: "Terms and conditions for using the Deed Poll UK service.",
+  title: "Terms and Conditions",
+  description: `Terms and conditions for using ${site.name}.`,
   alternates: {
     canonical: "/terms-and-conditions",
     languages: {
@@ -19,7 +20,7 @@ export default function TermsAndConditions() {
 
       <div className="prose prose-lg text-gray-800 space-y-6">
         <p>
-          Welcome to Deed Poll UK. By using this website, you agree to comply with and be bound by the following terms and conditions of use. If you disagree with any part of these terms and conditions, please do not use our website.
+          Welcome to {site.name}. By using this website, you agree to comply with and be bound by the following terms and conditions of use. If you disagree with any part of these terms and conditions, please do not use our website.
         </p>
 
         <h2 className="text-2xl font-bold mt-8 mb-4">1. No Legal Advice</h2>
@@ -53,7 +54,7 @@ export default function TermsAndConditions() {
 
         <h2 className="text-2xl font-bold mt-8 mb-4">5. Limitation of Liability</h2>
         <p>
-          Deed Poll UK and its creators will not be liable to you (whether under the law of contact, the law of torts, or otherwise) in relation to the contents of, or use of, or otherwise in connection with, this website, for any indirect, special, or consequential loss; or for any business losses, loss of revenue, income, profits, or anticipated savings, loss of contracts or business relationships, loss of reputation or goodwill, or loss or corruption of information or data.
+          {site.legalName || site.name} and its creators will not be liable to you (whether under the law of contact, the law of torts, or otherwise) in relation to the contents of, or use of, or otherwise in connection with, this website, for any indirect, special, or consequential loss; or for any business losses, loss of revenue, income, profits, or anticipated savings, loss of contracts or business relationships, loss of reputation or goodwill, or loss or corruption of information or data.
         </p>
 
         <h2 className="text-2xl font-bold mt-8 mb-4">6. Revisions</h2>
