@@ -62,7 +62,7 @@ export default function Footer() {
 
         <div className="space-y-3 text-xs text-gray-600 border-t border-gray-300 pt-6">
           <p className="leading-relaxed max-w-4xl">
-            {site.name} is an independent service. We are not a law firm, and we are not affiliated with the Department
+            {site.name}{" "}is an independent service. We are not a law firm, and we are not affiliated with the Department
             for Work and Pensions (DWP), the Ministry of Housing, Communities and Local Government, HM Courts &amp;
             Tribunals Service, GOV.UK or any other part of HM Government. Official forms are Crown copyright, reproduced
             under the Open Government Licence. Our guides are general information, not legal or benefits advice.

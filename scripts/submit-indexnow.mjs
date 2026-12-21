@@ -18,9 +18,9 @@ async function submitToIndexNow() {
   console.log(`Submitting ${urls.length} URLs to IndexNow for immediate search engine indexing...`);
 
   const payload = JSON.stringify({
-    host: 'deedpolluk.uk',
+    host: 'easy-forms.uk',
     key: 'fb2ffe0022a7482d935b5872964b5dd5',
-    keyLocation: 'https://deedpolluk.uk/fb2ffe0022a7482d935b5872964b5dd5.txt',
+    keyLocation: 'https://easy-forms.uk/fb2ffe0022a7482d935b5872964b5dd5.txt',
     urlList: urls
   });
 
