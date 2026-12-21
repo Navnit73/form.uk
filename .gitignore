@@ -1,0 +1,25 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# cloudflare
+/.wrangler/
+.dev.vars
+
+# env / secrets
+.env*
+!.env.example
+
+# logs, build info, OS, editor
+*.log
+*.tsbuildinfo
+.DS_Store
+.vscode/
+.idea/
+
+# claude local settings
+.claude/settings.local.json
