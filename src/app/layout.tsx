@@ -59,9 +59,8 @@ export const metadata: Metadata = {
   },
 
   twitter: {
+    // No title/description here: X falls back to each page's og:title and og:description.
     card: "summary_large_image",
-    title: site.title,
-    description: site.description,
     images: ["/og-image.jpg"],
   },
 

@@ -6,10 +6,13 @@ import { useRouter } from 'next/navigation';
 import { generateDeedPoll, downloadDeedPollPdf, printDeedPoll, DeedPollSubmission } from '@/lib/generateDeedPoll';
 import ShareWidget from '@/components/ShareWidget';
 import { PaymentButton } from '@/components/payment/PaymentButton';
+import SupplyConsent from '@/components/payment/SupplyConsent';
 import { PaymentState } from '@/types/payment';
+import { formatPrice, site } from '@/lib/site';
+import { service } from '@/lib/services';
 
-const PRICE_PENCE = 799;
-const PRICE_LABEL = '£7.99';
+const PRICE_PENCE = service('deed-poll').pricePence;
+const PRICE_LABEL = formatPrice(PRICE_PENCE);
 const PAID_STORAGE_KEY = 'deedpoll_paid_order';
 
 type PaidOrder = { orderId: string; oldName: string };
@@ -47,36 +50,19 @@ export default function PreviewPage() {
   const [htmlPreview, setHtmlPreview] = useState<string>('');
   const [pdfTooLong, setPdfTooLong] = useState(false);
   const [title, setTitle] = useState('Your Deed Poll');
-  const [hash, setHash] = useState('');
   const [isPaid, setIsPaid] = useState(false);
   const [orderId, setOrderId] = useState('');
   const [submissionData, setSubmissionData] = useState<DeedPollSubmission | null>(null);
+  const [consent, setConsent] = useState(false);
   const [downloadStatus, setDownloadStatus] = useState<'idle' | 'downloading' | 'downloaded'>('idle');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const currentHash = window.location.hash;
       let decodedStr = '';
-      
-      if (currentHash && currentHash.length > 1) {
-        setHash(currentHash);
-        try {
-          const b64Str = decodeURIComponent(currentHash.slice(1));
-          try {
-            // Try standard base64 decode
-            decodedStr = atob(b64Str);
-          } catch(e) {
-            // If it fails, maybe it was unescaped utf8?
-            decodedStr = decodeURIComponent(escape(atob(b64Str)));
-          }
-        } catch(e) {}
-      } else {
-        try {
-          decodedStr = sessionStorage.getItem('deedpoll_data') || localStorage.getItem('deedpoll_data') || '';
-        } catch {}
-        // Note: we leave hash as '' which is fine for the "Edit Details" link
-      }
-      
+      try {
+        decodedStr = sessionStorage.getItem('deedpoll_data') || localStorage.getItem('deedpoll_data') || '';
+      } catch {}
+
       if (!decodedStr) {
         router.push('/change-name-in-uk-by-deedpoll');
         return;
@@ -149,10 +135,10 @@ export default function PreviewPage() {
     return <div className="max-w-6xl mx-auto px-4 py-32 text-center text-2xl font-bold text-gray-600 animate-pulse">Generating your legally valid deed poll...</div>;
   }
 
-  const editHref = `/change-name-in-uk-by-deedpoll${hash}`;
+  const editHref = '/change-name-in-uk-by-deedpoll';
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8" data-clarity-mask="True">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-5">
         <div className="flex flex-wrap items-center gap-3">
           <span className="bg-[#1d70b8] text-white text-xs font-bold px-2 py-1 uppercase tracking-wider">
@@ -268,7 +254,9 @@ export default function PreviewPage() {
                 </p>
               </div>
 
+              <div className="mb-3"><SupplyConsent checked={consent} onChange={setConsent} /></div>
               <PaymentButton
+                disabled={!consent}
                 amount={PRICE_PENCE}
                 description="UK Deed Poll PDF download"
                 onSuccess={handlePaymentSuccess}
@@ -276,7 +264,7 @@ export default function PreviewPage() {
 
               <p className="mt-3 text-sm text-gray-800 text-center">
                 Support &amp; refunds:{" "}
-                <a href="mailto:support@deedpolluk.uk" className="font-bold text-[#1d70b8] underline underline-offset-2">support@deedpolluk.uk</a>
+                <a href={`mailto:${site.email}`} className="font-bold text-[#1d70b8] underline underline-offset-2">{site.email}</a>
               </p>
 
               <details className="mt-3 text-sm text-gray-700">

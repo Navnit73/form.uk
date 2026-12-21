@@ -1,233 +1,221 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import StructuredData from "@/components/StructuredData";
-import { site } from "@/lib/site";
+import Faq, { type FaqItem } from "@/components/Faq";
+import { ogBase, site, formatPrice } from "@/lib/site";
+import { services } from "@/lib/services";
 
-const TITLE = site.title;
-const DESCRIPTION = site.description;
-
+// Home targets the broad, site-level intent ("UK legal forms online"). Each form's own keywords
+// live on its own page; here they appear once, as the card title and link.
 export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
+  title: { absolute: site.title },
+  description: site.description,
   alternates: { canonical: "/", languages: { "en-GB": "/", "x-default": "/" } },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: site.url, locale: "en_GB", type: "website" },
+  openGraph: { ...ogBase, title: site.title, description: site.description, url: site.url },
 };
 
-const GOV_ONLINE = "https://apply-for-attendance-allowance.dwp.gov.uk/";
-const GOV_FORM = "https://www.gov.uk/government/publications/attendance-allowance-claim-form";
-const GOV_PDF = "https://assets.publishing.service.gov.uk/media/695e704d2a4a53b73d513838/aa1.pdf";
-const GOV_GUIDE = "https://www.gov.uk/attendance-allowance";
-
-const FAQ = [
+const FAQ: FaqItem[] = [
   {
-    q: "Where do I send the Attendance Allowance form?",
-    a: "Post it to “Freepost DWP Attendance Allowance”. GOV.UK says to write nothing else on the envelope — you do not need a postcode or a stamp.",
+    q: `Is ${site.name} part of the government?`,
+    a: `No. ${site.name} is an independent service. We are not DWP, HM Courts & Tribunals Service or GOV.UK. Where an official form exists, we fill in the official GOV.UK version; where it doesn't, we say so.`,
   },
   {
-    q: "What is the Attendance Allowance phone number?",
-    a: "The helpline is 0800 731 0122 (Relay UK: 18001 then 0800 731 0122), Monday to Friday, 8am to 6pm. You can’t claim by phone, but you can ask for a paper form and get help filling it in.",
+    q: "Do I have to pay to see my document?",
+    a: "No. You can fill in any form and preview the result for free. You only pay a one-off fee if you want to download the finished, unwatermarked PDF. There is no subscription and no account.",
   },
   {
-    q: "Can I apply for Attendance Allowance online?",
-    a: "Yes. England and Wales claims can be made online on GOV.UK. You will need your National Insurance number, contact details, details of your condition and your GP surgery.",
+    q: "Are the documents legally valid?",
+    a: "The landlord notices use the official prescribed forms published on GOV.UK, so the wording is the government's own. A deed poll has no official form; ours uses the standard wording UK organisations accept. Validity also depends on what you enter and how you sign or serve the document, which each form page explains.",
   },
   {
-    q: "Can I fill in the form on my phone or tablet?",
-    a: "GOV.UK says the PDF can’t be completed on a phone or tablet. Use a desktop or laptop PDF reader (not a browser preview), or print it and fill it in by hand.",
+    q: "Is my information stored on your servers?",
+    a: "No. Your answers are used in your own browser to build the document. They are not sent to us. Payments are handled by PayPal, and we never see your card details.",
   },
   {
-    q: "When does my claim start?",
-    a: "Online: the date you make the claim. By post: the date DWP receives the form. If you phone to request a form: the date of your call, as long as you return the form within 6 weeks. That is why phoning first can help.",
+    q: "Which parts of the UK do the forms cover?",
+    a: "Form 4A and Form 3A are for private tenancies in England only; Wales and Scotland use different notices. The deed poll is for England and Wales. Attendance Allowance is claimed in England and Wales; in Scotland it has been replaced by Pension Age Disability Payment.",
   },
   {
-    q: "Does my income or savings affect Attendance Allowance?",
-    a: "No. It is not means-tested, so what you earn or have in savings does not affect what you get.",
-  },
-  {
-    q: "I live in Scotland or Northern Ireland — is this the right form?",
-    a: "No. In Scotland you apply for Pension Age Disability Payment instead. Northern Ireland has its own route through nidirect.gov.uk.",
+    q: "What happens if a government form changes?",
+    a: "We check the official forms against GOV.UK and update them when the government publishes a new version. Each form page shows when it was last checked.",
   },
 ];
 
-const btn =
-  "inline-flex items-center justify-center bg-[#00703c] hover:bg-[#005a30] text-white font-bold py-3 px-6 text-lg rounded-lg transition-colors";
-const link = "text-[#1d70b8] underline underline-offset-2 hover:text-[#003078]";
+const steps = [
+  ["Pick your form", "Choose the document you need. Each page explains who it is for and what the law requires."],
+  ["Answer simple questions", "Plain-English questions with checks as you go, such as notice periods and dates that work them out for you."],
+  ["Preview free, then download", "See the finished document before you pay. Pay once to download a clean PDF you can print, sign and use."],
+];
+
+const reasons = [
+  ["Official forms, filled in for you", "For landlord notices we complete the government's own GOV.UK form rather than a look-alike, so the prescribed wording is exactly right."],
+  ["Mistakes caught before you print", "Missing names, wrong dates and too-short notice periods are flagged while you type, not after a tribunal or bank rejects the document."],
+  ["Minutes, not an afternoon", "No hunting for the latest version, no printing and handwriting. Most forms take under ten minutes."],
+  ["Private by design", "Your details stay in your browser. No account, no database of your personal information."],
+  ["Honest about free routes", "If you can do something free on GOV.UK, such as claiming Attendance Allowance online, we tell you first."],
+  ["Works on any device", "Fill in the forms on a phone, tablet or computer, and download a print-ready A4 PDF."],
+];
 
 export default function Home() {
   return (
     <div className="bg-white">
       {/* HERO */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-20 flex flex-col gap-6">
-        <span className="inline-block self-start bg-gray-100 px-3 py-1 text-xs sm:text-sm font-bold">
-          England &amp; Wales · Free guide
-        </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
-          Attendance Allowance Form —{" "}
-          <span className="text-[#1d70b8]">How to Apply Online or by Post</span>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight max-w-4xl">
+          UK Legal Forms and Templates,{" "}
+          <span className="text-[#1d70b8]">Filled In Online</span>
         </h1>
         <p className="text-lg sm:text-xl md:text-2xl max-w-3xl text-gray-800">
-          Attendance Allowance helps with extra costs if you have reached State Pension age and need help
-          looking after yourself because of a disability or health condition. Here is how to get and complete
-          the claim form (AA1A), where to send it, and who to call.
+          Prepare the paperwork for a benefit claim, a tenancy notice or a change of name without a solicitor. Answer
+          a few questions, preview your document for free, and download a print-ready PDF.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4">
-          <a href={GOV_ONLINE} rel="noopener" className={btn}>Apply online on GOV.UK</a>
-          <a href={GOV_PDF} rel="noopener" className={`${btn} !bg-[#1d70b8] hover:!bg-[#003078]`}>Download the AA1A form (PDF)</a>
-        </div>
-        <p className="text-sm text-gray-700">
-          {site.author.name && <>By{" "}
-            {site.author.linkedin
-              ? <a href={site.author.linkedin} rel="author noopener" className={link}>{site.author.name}</a>
-              : site.author.name}
-            {site.author.role && `, ${site.author.role}`} · </>}
-          Last reviewed against GOV.UK on{" "}
-          <time dateTime={site.lastReviewed}>
-            {new Date(site.lastReviewed).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
-          </time>
-        </p>
-        <p className="text-sm text-gray-600 max-w-3xl">
-          This is an independent information guide. We are not DWP or GOV.UK, we do not submit claims for you,
-          and we never charge for the form — Attendance Allowance is claimed free through{" "}
-          <a href={GOV_GUIDE} rel="noopener" className={link}>GOV.UK</a>.
-        </p>
-      </section>
-
-      {/* AT A GLANCE */}
-      <div className="bg-[#1d70b8] text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          {[
-            ["£76.70", "Lower rate, per week"],
-            ["£114.60", "Higher rate, per week"],
-            ["0800 731 0122", "Helpline, Mon–Fri 8am–6pm"],
-            ["Not means-tested", "Savings don’t matter"],
-          ].map(([big, small]) => (
-            <div key={big} className="flex flex-col">
-              <strong className="text-xl sm:text-2xl md:text-3xl font-bold mb-1">{big}</strong>
-              <span className="text-xs sm:text-sm md:text-base">{small}</span>
-            </div>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 font-bold text-sm md:text-base">
+          {["Official GOV.UK forms where they exist", "Free preview", "One-off price, no subscription"].map((t) => (
+            <li key={t} className="flex items-center gap-2">
+              <svg className="text-[#00703c] w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="white" d="M16.707 8.293a1 1 0 00-1.414 0L10 13.586 7.707 11.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l6-6a1 1 0 000-1.414z"/></svg>
+              {t}
+            </li>
           ))}
+        </ul>
+        <div>
+          <a href="#forms" className="inline-flex bg-[#00703c] hover:bg-[#005a30] text-white font-bold py-3 px-6 text-lg rounded-lg transition-colors">
+            Choose your form
+          </a>
         </div>
-      </div>
+      </section>
 
-      {/* HOW TO APPLY */}
+      {/* THE FOUR FORMS */}
+      <section id="forms" className="bg-gray-100 py-12 md:py-16 scroll-mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3">Choose your form</h2>
+          <p className="text-base sm:text-lg text-gray-800 mb-8 max-w-3xl">
+            Four documents, each with its own guide, checks and form. Pick the one that matches what you need to do.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {services.map((s) => (
+              <article key={s.id} className="bg-white p-6 sm:p-8 border-t-4 border-[#1d70b8] flex flex-col">
+                <h3 className="text-xl sm:text-2xl font-bold mb-1">
+                  <Link href={s.href} className="hover:underline underline-offset-4">{s.name}</Link>
+                </h3>
+                <p className="text-sm font-bold text-gray-600 mb-3">{s.audience}</p>
+                <p className="text-base mb-5 flex-1">{s.summary}</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-sm text-gray-700">Free preview · {formatPrice(s.pricePence)} to download</span>
+                  <Link
+                    href={s.href}
+                    className="inline-flex bg-[#00703c] hover:bg-[#005a30] text-white font-bold py-2 px-5 rounded-lg transition-colors"
+                    aria-label={`Start: ${s.name}`}
+                  >
+                    Start →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* HOW IT WORKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">How to Claim Attendance Allowance</h2>
-        <p className="text-base sm:text-xl mb-8 max-w-3xl">
-          There are two ways to claim. Pick whichever suits you — the result is the same.
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          <div className="bg-gray-50 p-6 sm:p-8 border-t-4 border-[#1d70b8]">
-            <h3 className="text-xl sm:text-2xl font-bold mb-3">Option 1: Apply online</h3>
-            <p className="mb-3">Have these to hand:</p>
-            <ul className="list-disc pl-6 space-y-1 mb-4">
-              <li>Your National Insurance number</li>
-              <li>Your address and contact details</li>
-              <li>Details of your disability or health condition</li>
-              <li>Your GP surgery details</li>
-              <li>Care home, hospital or hospice details, if relevant</li>
-            </ul>
-            <a href={GOV_ONLINE} rel="noopener" className={link}>Start your online claim on GOV.UK</a>
-          </div>
-          <div className="bg-gray-50 p-6 sm:p-8 border-t-4 border-[#1d70b8]">
-            <h3 className="text-xl sm:text-2xl font-bold mb-3">Option 2: Claim by post</h3>
-            <ol className="list-decimal pl-6 space-y-2 mb-4">
-              <li>
-                <a href={GOV_PDF} rel="noopener" className={link}>Download the form</a> and print it, or phone{" "}
-                <strong>0800 731 0122</strong> and ask for one to be posted. Phoning first fixes your claim start date.
-              </li>
-              <li>Fill it in using the <a href={GOV_FORM} rel="noopener" className={link}>official notes</a>. The PDF can’t be completed on a phone or tablet.</li>
-              <li>Post it to <strong>Freepost DWP Attendance Allowance</strong>. Write nothing else on the envelope; no postcode or stamp needed.</li>
-            </ol>
-            <p className="text-sm text-gray-600">Posted forms start on the date DWP receives them (or the date of your call, if you return the form within 6 weeks).</p>
-          </div>
-        </div>
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8">How it works</h2>
+        <ol className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8">
+          {steps.map(([title, desc], i) => (
+            <li key={title} className="bg-gray-50 p-6 sm:p-8 border-t-4 border-[#1d70b8]">
+              <span className="w-10 h-10 bg-[#1d70b8] text-white flex items-center justify-center font-bold text-xl mb-4" aria-hidden="true">{i + 1}</span>
+              <h3 className="text-xl font-bold mb-2">{title}</h3>
+              <p className="text-base">{desc}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* ELIGIBILITY + RATES */}
+      {/* OFFICIAL FORM vs TEMPLATE vs GUIDANCE */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 md:pb-16 text-base sm:text-lg">
+        <h2 className="text-2xl sm:text-3xl font-bold mb-4">Official form, template or claim help?</h2>
+        <p className="mb-6">The four documents are different kinds of paperwork. We are clear about which is which:</p>
+        <dl className="space-y-4">
+          <div className="border-l-4 border-[#1d70b8] pl-4">
+            <dt className="font-bold">Official government form</dt>
+            <dd>
+              Rent increase and possession notices must use the form the law prescribes. We fill in the official GOV.UK{" "}
+              <Link href="/form-4a-rent-increase-notice" className="text-[#1d70b8] underline underline-offset-2">rent increase notice</Link> and{" "}
+              <Link href="/section-8-notice-form-3a" className="text-[#1d70b8] underline underline-offset-2">possession notice</Link>; we don&apos;t write our own version.
+            </dd>
+          </div>
+          <div className="border-l-4 border-[#1d70b8] pl-4">
+            <dt className="font-bold">Template</dt>
+            <dd>
+              There is no government form for an unenrolled deed poll. Our{" "}
+              <Link href="/change-name-in-uk-by-deedpoll" className="text-[#1d70b8] underline underline-offset-2">name change template</Link>{" "}
+              uses the standard wording that passport, driving licence and bank teams expect.
+            </dd>
+          </div>
+          <div className="border-l-4 border-[#1d70b8] pl-4">
+            <dt className="font-bold">Official claim form you sign and post</dt>
+            <dd>
+              Only DWP can decide a benefit claim. We fill in the official{" "}
+              <Link href="/attendance-allowance-form" className="text-[#1d70b8] underline underline-offset-2">Attendance Allowance form</Link>{" "}
+              with your answers and explain each question; you sign it and post it to DWP yourself. Claiming is free.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* WHY USE US */}
       <section className="bg-gray-100 py-12 md:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-base sm:text-lg">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4">Who Can Get Attendance Allowance?</h2>
-          <p className="mb-4">You can claim if you have reached State Pension age and:</p>
-          <ul className="list-disc pl-6 space-y-2 mb-6">
-            <li>have a physical or mental disability or health condition severe enough that you need help caring for yourself, or supervision for your own or someone else’s safety;</li>
-            <li>have needed that help for at least 6 months;</li>
-            <li>are in Great Britain, have been there for at least 2 of the last 3 years, and are habitually resident in the UK, Ireland, Isle of Man or Channel Islands;</li>
-            <li>are not subject to immigration control (unless you’re a sponsored immigrant) and do not get DLA, PIP or similar.</li>
-          </ul>
-          <p className="mb-8">
-            If you live in a care home and your local authority pays for your care, you usually can’t get it. You can
-            still claim if you pay all the care home costs yourself. If you are nearing the end of life, different, faster rules apply — see{" "}
-            <a href="https://www.gov.uk/attendance-allowance/claiming-end-of-life" rel="noopener" className={link}>GOV.UK</a>.
-          </p>
-
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4">How Much Is Attendance Allowance?</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-4">
-            <div className="bg-white p-6">
-              <h3 className="text-xl font-bold mb-1">Lower rate — £76.70 a week</h3>
-              <p className="text-base">Frequent help or constant supervision during the day, or supervision at night.</p>
-            </div>
-            <div className="bg-white p-6">
-              <h3 className="text-xl font-bold mb-1">Higher rate — £114.60 a week</h3>
-              <p className="text-base">Help or supervision throughout both day and night, or a medical professional has said you’re nearing the end of life.</p>
-            </div>
-          </div>
-          <p className="text-sm text-gray-600">Rates for 2026/27 as shown on GOV.UK; they change each April.</p>
-        </div>
-      </section>
-
-      {/* AFTER CLAIMING */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 text-base sm:text-lg">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-4">What Happens After You Send the Form?</h2>
-        <p className="mb-4">
-          You should get a text or letter within 3 weeks explaining when to expect a decision. DWP only arranges an
-          assessment if it’s unclear how your condition affects you. The decision comes by letter, and
-          payments go into your bank, building society or credit union account.
-        </p>
-        <p className="mb-4">
-          If you disagree with the decision you can ask for a mandatory reconsideration. You must also report any change
-          of circumstances — for example, moving into a care home or to Scotland (your Attendance Allowance stops 13 weeks after you move).
-        </p>
-        <div className="bg-[#f3f2f1] border-l-[8px] border-[#1d70b8] p-4 sm:p-6">
-          <p className="m-0 text-sm sm:text-base">
-            <strong>Tip:</strong> Describe your worst days and the help you need at night as well as in the day.
-            Ask a friend, relative or a charity such as Age UK to help you complete the form — the helpline can also assist.
-          </p>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="bg-gray-100 py-12 md:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8 text-center">Attendance Allowance Form: FAQs</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-base sm:text-lg">
-            {FAQ.map(({ q, a }) => (
-              <div key={q}>
-                <h3 className="text-lg sm:text-xl font-bold mb-2">{q}</h3>
-                <p>{a}</p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8">Why use {site.name}</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {reasons.map(([title, desc]) => (
+              <div key={title} className="bg-white p-6">
+                <h3 className="text-lg sm:text-xl font-bold mb-2">{title}</h3>
+                <p className="text-base">{desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      <Faq items={FAQ} />
+
       {/* FINAL CTA */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 text-center">
-        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Ready to Claim?</h2>
-        <p className="text-base sm:text-xl mb-8">It’s free to apply. Use the official GOV.UK service or form.</p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href={GOV_ONLINE} rel="noopener" className={btn}>Apply online on GOV.UK</a>
-          <a href={GOV_FORM} rel="noopener" className={`${btn} !bg-[#1d70b8] hover:!bg-[#003078]`}>Get the AA1A form</a>
-        </div>
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 text-center">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Ready to start?</h2>
+        <p className="text-base sm:text-xl mb-8">Pick a form. You can preview the result before you pay anything.</p>
+        <ul className="flex flex-wrap justify-center gap-3">
+          {services.map((s) => (
+            <li key={s.id}>
+              <Link href={s.href} className="inline-flex border-2 border-[#1d70b8] text-[#1d70b8] hover:bg-blue-50 font-bold py-2 px-4 rounded-lg">
+                {s.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <StructuredData
         data={{
           "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQ.map(({ q, a }) => ({
-            "@type": "Question",
-            name: q,
-            acceptedAnswer: { "@type": "Answer", text: a },
-          })),
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": `${site.url}/#website`,
+              url: site.url,
+              name: site.name,
+              description: site.description,
+              inLanguage: "en-GB",
+            },
+            {
+              "@type": "ItemList",
+              name: `Forms available on ${site.name}`,
+              itemListElement: services.map((s, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                url: `${site.url}${s.href}`,
+                name: s.name,
+              })),
+            },
+          ],
         }}
       />
     </div>

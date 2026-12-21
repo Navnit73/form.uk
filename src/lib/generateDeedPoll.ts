@@ -15,6 +15,9 @@ export interface DeedPollSubmission {
   secondWitnessAddress: string;
 }
 
+// User text goes into HTML for the text version and print window, so it must be escaped.
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export function generateDeedPoll(sub: DeedPollSubmission, isPaid: boolean = false) {
   const doc = new jsPDF();
   const submission = { ...sub };
@@ -151,7 +154,7 @@ export function generateDeedPoll(sub: DeedPollSubmission, isPaid: boolean = fals
       startY += lineSpacing;
     });
 
-    const htmlText = text.replace(BOLD_BLOCK_REGEX, `<strong>$2</strong>`);
+    const htmlText = esc(text).replace(BOLD_BLOCK_REGEX, `<strong>$2</strong>`);
     html += `${htmlStart}${htmlText}${htmlEnd}`;
 
     return startY + lineSpacing;
@@ -223,10 +226,10 @@ export function generateDeedPoll(sub: DeedPollSubmission, isPaid: boolean = fals
   doc.line(line2Left, pagePosition, line2Right, pagePosition);
 
   html += `<div class="mt-12 space-y-8">`;
-  html += `<p class="text-lg">By the above name <strong>${submission.newName}</strong>: ____________________</p>`;
-  html += `<p class="text-lg">By the above name <strong>${submission.oldName}</strong>: ____________________</p>`;
-  html += `<p class="text-lg mt-8">____________________<br>${submission.firstWitnessName}<br>${submission.firstWitnessAddress}</p>`;
-  html += `<p class="text-lg mt-8">____________________<br>${submission.secondWitnessName}<br>${submission.secondWitnessAddress}</p>`;
+  html += `<p class="text-lg">By the above name <strong>${esc(submission.newName)}</strong>: ____________________</p>`;
+  html += `<p class="text-lg">By the above name <strong>${esc(submission.oldName)}</strong>: ____________________</p>`;
+  html += `<p class="text-lg mt-8">____________________<br>${esc(submission.firstWitnessName)}<br>${esc(submission.firstWitnessAddress)}</p>`;
+  html += `<p class="text-lg mt-8">____________________<br>${esc(submission.secondWitnessName)}<br>${esc(submission.secondWitnessAddress)}</p>`;
   html += `</div>`;
 
   pagePosition += 5;
@@ -328,7 +331,7 @@ export function printDeedPoll(htmlPreview: string, title: string, iframeEl?: HTM
     <html lang="en-GB">
       <head>
         <meta charset="utf-8" />
-        <title>${title}</title>
+        <title>${esc(title)}</title>
         <style>
           @page { size: A4; margin: 20mm 18mm; }
           body {

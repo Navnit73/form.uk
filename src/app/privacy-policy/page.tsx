@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { site } from '@/lib/site';
+import { ogBase, site } from '@/lib/site';
 
 export const metadata = {
+  openGraph: { ...ogBase, title: `Privacy Policy | ${site.name}`, url: `${site.url}/privacy-policy` },
   title: "Privacy Policy",
   description:
     `How ${site.name} handles your data, including cookies, analytics, advertising and payments, and your rights under UK GDPR.`,
@@ -28,14 +29,15 @@ export default function PrivacyPolicy() {
 
         <h2 className="text-2xl font-bold mt-8 mb-4">1. Information you type into our tools</h2>
         <p>
-          The deed poll generator, name change letter generator and calculators run entirely in your web browser. The
-          names, addresses, salaries and other details you enter are used to produce your document or result on your own
-          device and are not sent to or stored on our servers.
+          All our tools (the Attendance Allowance form tool, the Form 4A and Form 3A tools and the deed poll template)
+          run entirely in your web browser. The names, addresses, tenancy details and health information you enter are
+          used to produce your document on your own device and are not sent to or stored on our servers.
         </p>
         <p>
-          The interactive checklist saves which items you have ticked in your browser&apos;s local storage so your progress
-          is still there when you return. This stays on your device and you can clear it at any time using the
-          checklist&apos;s reset option or your browser settings.
+          To let you re-download a document you have paid for, your browser&apos;s local storage keeps the PayPal order
+          reference and a short identifier of the document (for example the claimant&apos;s name, or the property address and
+          tenants for a notice), and the deed poll tool keeps your deed poll details. This stays on your device and you can
+          clear it at any time in your browser settings.
         </p>
 
         <h2 className="text-2xl font-bold mt-8 mb-4">2. Analytics</h2>

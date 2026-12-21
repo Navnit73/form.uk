@@ -3,6 +3,13 @@
 import { useState, useEffect, FormEvent, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { DeedPollSubmission } from '@/lib/generateDeedPoll';
+import { Temporal } from 'temporal-polyfill';
+import { unprintableChars } from '@/lib/pdf';
+
+// The PDF font can't draw some characters (e.g. Ł), and § is the generator's internal bold marker.
+const TEXT_FIELDS = ['oldName', 'newName', 'address', 'county', 'firstWitnessName', 'firstWitnessAddress', 'secondWitnessName', 'secondWitnessAddress'] as const;
+const badChars = (v: string) => [...unprintableChars(v), ...(v.includes('§') ? ['§'] : [])];
+const hasBadChars = (data: Record<(typeof TEXT_FIELDS)[number], string>) => TEXT_FIELDS.some((k) => badChars(data[k]).length > 0);
 
 function Field({ id, label, hint, errors, children }: { id: string, label: string, hint?: ReactNode, errors: { message: string }[], children: ReactNode }) {
   return (
@@ -66,35 +73,19 @@ export default function DeedPollForm({
   const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
-    if (window.location.hash.length > 1) {
-      try {
-        let decodedStr = '';
-        const b64Str = window.location.hash.slice(1);
-        try {
-          decodedStr = atob(b64Str);
-        } catch(e) {
-          decodedStr = decodeURIComponent(escape(atob(b64Str)));
-        }
-        const decoded = JSON.parse(decodedStr);
-        setFormData(prev => ({ ...prev, ...decoded }));
-      } catch (e) {
-        console.error("Failed to parse hash", e);
+    try {
+      const stored = sessionStorage.getItem('deedpoll_data') || localStorage.getItem('deedpoll_data');
+      if (stored) {
+         const decoded = JSON.parse(stored);
+         setFormData(prev => ({ ...prev, ...decoded }));
       }
-    } else {
-      try {
-        const stored = sessionStorage.getItem('deedpoll_data') || localStorage.getItem('deedpoll_data');
-        if (stored) {
-           const decoded = JSON.parse(stored);
-           setFormData(prev => ({ ...prev, ...decoded }));
-        }
-      } catch (e) {
-        console.error("Failed to parse session storage", e);
-      }
+    } catch (e) {
+      console.error("Failed to parse session storage", e);
     }
     
     setFormData(prev => {
       if (!prev.date) {
-        return { ...prev, date: new Date().toISOString().split('T')[0] };
+        return { ...prev, date: Temporal.Now.plainDateISO().toString() }; // local date, not UTC
       }
       return prev;
     });
@@ -121,6 +112,11 @@ export default function DeedPollForm({
     if(data.newName !== '' && !data.newName.match(/\S+\s+\S+/)) validationErrors.push({ field: 'newName', message: 'Your new name looks like it only contains one name.' });
     if(data.newName !== '' && !data.newName.match(/^[a-z\s\-\']+$/i)) validationErrors.push({ field: 'newName', message: 'Your new name contains characters that don\'t appear in the Latin alphabet. This isn\'t necessarily a problem, but your name may be adapted for use in some contexts.' });
     
+    for (const k of TEXT_FIELDS) {
+      const bad = badChars(data[k]);
+      if (bad.length) validationErrors.push({ field: k, message: `These characters can't be printed in the PDF: ${bad.join(' ')}. Please use the nearest plain letter (for example L for Ł).` });
+    }
+
     const suspectedOldFirstName = data.oldName.split(' ')[0];
     const suspectedNewFirstName = data.newName.split(' ')[0];
     
@@ -162,7 +158,8 @@ export default function DeedPollForm({
     setShowErrors(true);
     
     const isValid = validate(formData, true);
-    if (!isValid && !formData.skipValidation) {
+    // Unprintable characters block even with "continue anyway": the PDF would come out garbled.
+    if ((!isValid && !formData.skipValidation) || hasBadChars(formData)) {
       document.getElementById('deed-poll-validation-errors')?.scrollIntoView({ behavior: 'smooth' });
       return;
     }
@@ -196,7 +193,7 @@ export default function DeedPollForm({
   const linkClassName = 'text-[#1d70b8] underline underline-offset-2 hover:text-[#003078]';
 
   return (
-    <div id="create-deed-poll" className={embedded ? 'scroll-mt-24' : 'max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12'}>
+    <div id="create-deed-poll" data-clarity-mask="True" className={`max-w-6xl mx-auto px-4 sm:px-6 ${embedded ? 'pt-8 scroll-mt-24' : 'py-8 md:py-12'}`}>
       {embedded ? (
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">{heading}</h2>
       ) : (
@@ -212,10 +209,10 @@ export default function DeedPollForm({
             Full names without titles (Mr, Dr) or suffixes (PhD)
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="old-name" errors={fieldErrors('oldName')} label="Old name">
+            <Field id="old-name" errors={fieldErrors('oldName')} label="Old name" hint="Your full name now, exactly as on your passport or birth certificate.">
               <input type="text" id="old-name" value={formData.oldName} onChange={handleChange} autoComplete="name" placeholder="e.g. Jane Mary Smith" className={inputClassName('oldName')} />
             </Field>
-            <Field id="new-name" errors={fieldErrors('newName')} label="New name">
+            <Field id="new-name" errors={fieldErrors('newName')} label="New name" hint="The full name you want to use from now on, including any middle names.">
               <input type="text" id="new-name" value={formData.newName} onChange={handleChange} autoComplete="name" placeholder="e.g. Jane Mary Jones" className={inputClassName('newName')} />
             </Field>
           </div>
@@ -224,6 +221,7 @@ export default function DeedPollForm({
               <input type="checkbox" id="first-name-changed" checked={formData.firstNameChanged} onChange={handleChange} className="w-5 h-5 border-2 border-[#0b0c0c] text-[#1d70b8] cursor-pointer" />
               <span className="font-bold">I’ve changed my first name</span>
             </label>
+            <p className="text-gray-600 text-sm mt-1 pl-7">Tick this if your first name is different, not just your surname. It adds a sentence some organisations look for.</p>
             {fieldErrors('firstNameChanged').map((e, idx) => (
               <p key={idx} className="text-red-700 text-sm font-medium mt-1">{e.message}</p>
             ))}
@@ -237,16 +235,16 @@ export default function DeedPollForm({
         <Section step={2} title="Address & date">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
-              <Field id="address" errors={fieldErrors('address')} label="Address" hint="Street and town/city. If you add county or postcode, do the same for witnesses.">
+              <Field id="address" errors={fieldErrors('address')} label="Address" hint="Where you live now: house number, street and town or city. If you add a county or postcode, add them for your witnesses too, so the deed looks consistent.">
                 <input type="text" id="address" value={formData.address} onChange={handleChange} autoComplete="street-address" placeholder="e.g. 12 High Street, Leeds" className={inputClassName('address')} />
               </Field>
             </div>
-            <Field id="county" errors={fieldErrors('county')} label="County (optional)">
+            <Field id="county" errors={fieldErrors('county')} label="County (optional)" hint="For example West Yorkshire. You can leave this blank.">
               <input type="text" id="county" value={formData.county} onChange={handleChange} autoComplete="address-level1" className={inputClassName('county')} />
             </Field>
           </div>
           <div className="sm:w-1/3">
-            <Field id="date" errors={fieldErrors('date')} label="Date of change" hint="The day you'll sign it.">
+            <Field id="date" errors={fieldErrors('date')} label="Date of change" hint="The day you will sign the deed poll in front of your witnesses. Your new name takes effect from this day.">
               <input type="date" id="date" value={formData.date} onChange={handleChange} className={inputClassName('date')} />
             </Field>
           </div>
@@ -256,16 +254,17 @@ export default function DeedPollForm({
 
         <Section step={3} title="Witnesses">
           <p className="text-gray-600 text-sm -mt-2">
-            Two adults, ideally not relatives
+            Two adults (18 or over) who watch you sign. Pick people who are not related to you, such as a friend,
+            neighbour or colleague. Many organisations expect a witness who is not a relative.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             {([['first', 'First'], ['second', 'Second']] as const).map(([key, label]) => (
               <div key={key} className="space-y-3 bg-gray-50 border border-gray-200 p-4">
                 <p className="text-sm font-bold uppercase tracking-wide text-gray-500">{label} witness</p>
-                <Field id={`${key}-witness-name`} errors={fieldErrors(`${key}WitnessName`)} label="Name">
+                <Field id={`${key}-witness-name`} errors={fieldErrors(`${key}WitnessName`)} label="Name" hint="The witness's full name.">
                   <input type="text" id={`${key}-witness-name`} value={formData[`${key}WitnessName`]} onChange={handleChange} className={inputClassName(`${key}WitnessName`)} />
                 </Field>
-                <Field id={`${key}-witness-address`} errors={fieldErrors(`${key}WitnessAddress`)} label="Address">
+                <Field id={`${key}-witness-address`} errors={fieldErrors(`${key}WitnessAddress`)} label="Address" hint="Where the witness lives, so they can be contacted if needed.">
                   <input type="text" id={`${key}-witness-address`} value={formData[`${key}WitnessAddress`]} onChange={handleChange} className={inputClassName(`${key}WitnessAddress`)} />
                 </Field>
               </div>

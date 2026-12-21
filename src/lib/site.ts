@@ -1,13 +1,14 @@
 // Single source for brand, contact, legal and E-E-A-T details.
 // Empty strings are hidden on the site, so fill these in when you have them.
 export const site = {
-  name: "Attendance Allowance Help", // TODO: your website name
+  name: "Forms UK", // TODO: your website name
   url: "https://deedpolluk.uk", // TODO: your domain, no trailing slash
-  title: "Attendance Allowance Form — How to Apply Online or by Post",
+  // Home page title/description: broad, site-level intent (each form page has its own)
+  title: "UK Legal Forms & Templates Online — Fill In, Preview, Download",
   description:
-    "Attendance Allowance form (AA1A) explained: who can claim, how to apply online or by post, the helpline number, where to send it and what happens next. Free guide.",
+    "Fill in UK legal and benefit forms online: Attendance Allowance claim help, Form 4A, Section 8 Form 3A and a deed poll template. Free preview before you pay.",
 
-  // Your own contact details (not the DWP helpline)
+  // Your own contact details (not DWP, courts or any government body)
   email: "navnit@deedpolluk.uk", // TODO
   phone: "", // TODO e.g. "+44 20 1234 5678"
   address: "", // TODO optional postal address
@@ -24,4 +25,15 @@ export const site = {
     linkedin: "", // TODO full LinkedIn URL
   },
   lastReviewed: "2026-12-21", // update when you re-check facts against GOV.UK
+};
+
+export const formatPrice = (pence: number) => `£${(pence / 100).toFixed(2)}`;
+
+// Shared Open Graph fields. A page's own `openGraph` replaces the root layout's entirely,
+// so every page spreads this in to keep the site name and share image.
+export const ogBase = {
+  siteName: site.name,
+  locale: "en_GB",
+  type: "website" as const,
+  images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: site.name }],
 };

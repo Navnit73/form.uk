@@ -1,7 +1,8 @@
 
-import { site } from "@/lib/site";
+import { ogBase, site } from "@/lib/site";
 
 export const metadata = {
+  openGraph: { ...ogBase, title: `Contact Us | ${site.name}`, url: `${site.url}/contact-us` },
   title: "Contact Us",
   description: `Get in touch with ${site.name} for support or feedback.`,
   alternates: {

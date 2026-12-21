@@ -1,20 +1,16 @@
 import { Metadata } from 'next';
+import { formatPrice, ogBase, site } from '@/lib/site';
+import { service } from '@/lib/services';
 
-const title = 'Deed Poll Form UK: Make Your Deed Poll Online in 2 Minutes';
-const description =
-  'Fill in the UK deed poll form online and change your name legally. Free preview, £9.99 instant PDF, accepted by HM Passport Office, DVLA, HMRC and UK banks. No solicitor needed.';
+const S = service('deed-poll');
+const title = 'UK Deed Poll Template — Change Your Name Online';
+const description = `Fill in our UK deed poll template to change your name in England and Wales. Free preview, ${formatPrice(S.pricePence)} PDF, accepted by HM Passport Office and DVLA.`;
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
-  alternates: {
-    canonical: "/change-name-in-uk-by-deedpoll",
-    languages: {
-      "en-GB": "/change-name-in-uk-by-deedpoll",
-      "x-default": "/change-name-in-uk-by-deedpoll",
-    },
-  },
-  openGraph: { title, description, url: 'https://deedpolluk.uk/change-name-in-uk-by-deedpoll', type: 'website', locale: 'en_GB' },
+  alternates: { canonical: S.href },
+  openGraph: { ...ogBase, title, description, url: `${site.url}${S.href}` },
   twitter: { title, description },
 };
 
