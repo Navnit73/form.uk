@@ -1,13 +1,13 @@
-# Forms UK
+# Easy Forms UK
 
-> Forms UK is an independent website that helps people in the UK complete four documents online: the official Attendance Allowance claim form (AA1A), the official Form 4A rent increase notice, the official Form 3A section 8 notice, and a deed poll template. Users fill in a form, preview the document free, and pay a one-off fee to download the final PDF. Documents are built in the user's browser; personal details are not stored on the site's servers. The site is not affiliated with DWP, HM Courts & Tribunals Service or GOV.UK and does not give legal or benefits advice.
+> Easy Forms UK is an independent website that helps people in the UK complete four documents online: the official Attendance Allowance claim form (AA1A), the official Form 4A rent increase notice, the official Form 3A section 8 notice, and a deed poll template. Users fill in a form, preview the document free, and pay a one-off fee to download the final PDF. Documents are built in the user's browser; personal details are not stored on the site's servers. The site is not affiliated with DWP, HM Courts & Tribunals Service or GOV.UK and does not give legal or benefits advice.
 
 ## Services
 
-- [Attendance Allowance Form](/attendance-allowance-form): guidance on claiming Attendance Allowance (England and Wales) and a tool that fills in the official DWP AA1A claim form, with a plain-English explanation of every question. The claimant signs and posts it. Claiming itself is free; the completed form costs £7.99 to download.
-- [Form 4A Rent Increase Notice](/form-4a-rent-increase-notice): fills in the official GOV.UK Form 4A (section 13 Housing Act 1988, private rented sector, England only, in force from 1 May 2026) and checks the two-month notice, 52/53-week and start-of-period rules. £9.99 to download.
-- [Section 8 Notice (Form 3A)](/section-8-notice-form-3a): fills in the official GOV.UK Form 3A notice seeking possession (private rented sector, England only, from 1 May 2026) with the full legal wording of the chosen grounds and the earliest court date. £14.99 to download.
-- [UK Deed Poll Template](/change-name-in-uk-by-deedpoll): an unenrolled deed poll for British citizens aged 16 or over in England and Wales, accepted by HM Passport Office, DVLA, HMRC and banks. £7.99 to download.
+- [Attendance Allowance Form](https://easy-forms.uk/attendance-allowance-form): guidance on claiming Attendance Allowance (England and Wales) and a tool that fills in the official DWP AA1A claim form, with a plain-English explanation of every question. The claimant signs and posts it. Claiming itself is free; the completed form costs £7.99 to download.
+- [Form 4A Rent Increase Notice](https://easy-forms.uk/form-4a-rent-increase-notice): fills in the official GOV.UK Form 4A (section 13 Housing Act 1988, private rented sector, England only, in force from 1 May 2026) and checks the two-month notice, 52/53-week and start-of-period rules. £9.99 to download.
+- [Section 8 Notice (Form 3A)](https://easy-forms.uk/section-8-notice-form-3a): fills in the official GOV.UK Form 3A notice seeking possession (private rented sector, England only, from 1 May 2026) with the full legal wording of the chosen grounds and the earliest court date. £14.99 to download.
+- [UK Deed Poll Template](https://easy-forms.uk/change-name-in-uk-by-deedpoll): an unenrolled deed poll for British citizens aged 16 or over in England and Wales, which can be used as evidence of a new name. Some organisations, such as banks, may ask for an enrolled deed poll. £7.99 to download.
 
 ## Key facts
 
@@ -17,7 +17,7 @@
 
 ## Other pages
 
-- [About Us](/about-us)
-- [Contact Us](/contact-us)
-- [Privacy Policy](/privacy-policy)
-- [Terms of Service](/terms-and-conditions)
+- [About Us](https://easy-forms.uk/about-us)
+- [Contact Us](https://easy-forms.uk/contact-us)
+- [Privacy Policy](https://easy-forms.uk/privacy-policy)
+- [Terms of Service](https://easy-forms.uk/terms-and-conditions)

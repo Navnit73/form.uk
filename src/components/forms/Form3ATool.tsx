@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import PdfCheckout from '@/components/PdfCheckout';
-import { AddressFields, Section, SelectField, TextField, addressProblems, emptyAddress, type Address } from '@/components/forms/Fields';
+import { AddressFields, FieldError, FieldProblems, Section, SelectField, TextField, addressProblems, addressText, emptyAddress, isEmail, useLeftFields, type Address, type Problem } from '@/components/forms/Fields';
 import { appendContinuationPages, fillMultiline, fillOfficialForm, postcodeBoxes, unprintableProblem } from '@/lib/pdf';
 import { earliestCourtDate, noticeExpiry, parseNoticePeriod } from '@/lib/possessionDates';
 import { toFormDate, toLongDate } from '@/lib/rentDates';
@@ -48,26 +48,34 @@ const firstYearEnd = (start: string) => Temporal.PlainDate.from(start).add({ mon
 const minCourtDate = (d: Data) =>
   isDate(d.served) ? earliestCourtDate(d.served, selected(d).map((g) => parseNoticePeriod(g.noticePeriod))) : '';
 
-function problemsFor(d: Data): string[] {
-  const p: string[] = [];
-  if (!d.tenants.trim()) p.push('Enter the name of every tenant.');
-  p.push(...addressProblems(d.property, 'property'));
-  if (d.grounds.length === 0) p.push('Choose at least one ground for possession.');
-  for (const g of selected(d)) if (!d.reasons[g.ground]?.trim()) p.push(`Explain why Ground ${g.ground} applies.`);
-  if (!isDate(d.served)) p.push('Enter the date the tenant will receive the notice.');
-  if (!isDate(d.courtDate)) p.push('Enter the earliest date you can apply to court.');
-  else if (minCourtDate(d) && d.courtDate < minCourtDate(d)) p.push(`The court date can't be earlier than ${toLongDate(minCourtDate(d))}.`);
+function problemsFor(d: Data): Problem[] {
+  const p: Problem[] = [];
+  const add = (id: string, message: string) => p.push([id, message]);
+  if (!d.tenants.trim()) add('tenants', 'Enter the name of every tenant.');
+  p.push(...addressProblems('property', d.property, 'property'));
+  if (d.grounds.length === 0) add('grounds', 'Choose at least one ground for possession.');
+  for (const g of selected(d)) if (!d.reasons[g.ground]?.trim()) add(`reason-${g.ground}`, `Explain why Ground ${g.ground} applies.`);
+  if (!isDate(d.served)) add('served', 'Enter the date the tenant will receive the notice.');
+  if (!isDate(d.courtDate)) add('court-date', 'Enter the earliest date you can apply to court.');
+  else if (minCourtDate(d) && d.courtDate < minCourtDate(d)) add('court-date', `The court date can't be earlier than ${toLongDate(minCourtDate(d))}.`);
   if (needsTenancyStart(d)) {
-    if (!isDate(d.tenancyStart)) p.push('Grounds 1 and 1A: enter the date the tenancy started.');
+    if (!isDate(d.tenancyStart)) add('tenancy-start', 'Grounds 1 and 1A: enter the date the tenancy started.');
     else if (isDate(d.courtDate) && d.courtDate < firstYearEnd(d.tenancyStart))
-      p.push(`Grounds 1 and 1A can't be used to end a tenancy in its first 12 months. The court date must be ${toLongDate(firstYearEnd(d.tenancyStart))} or later.`);
+      add('court-date', `Grounds 1 and 1A can't be used to end a tenancy in its first 12 months. The court date must be ${toLongDate(firstYearEnd(d.tenancyStart))} or later.`);
   }
-  if (!d.signerName.trim()) p.push('Enter the name of the person signing.');
-  p.push(...addressProblems(d.signerAddress, "signer's address"));
-  if (!d.phone.trim()) p.push('Enter a phone number.');
-  if (!isDate(d.dateSigned)) p.push('Enter the date of signing.');
-  p.push(...unprintableProblem(d));
-  return [...new Set(p)];
+  if (!d.signerName.trim()) add('signer-name', 'Enter the name of the person signing.');
+  p.push(...addressProblems('signer', d.signerAddress, "signer's address"));
+  if (!d.phone.trim()) add('phone', 'Enter a phone number.');
+  if (d.email.trim() && !isEmail(d.email)) add('email', 'Enter a valid email address, or leave it blank.');
+  if (!isDate(d.dateSigned)) add('date-signed', 'Enter the date of signing.');
+  // Every free-text answer that gets printed.
+  const printed = [
+    ['tenants', d.tenants], ...addressText('property', d.property),
+    ...selected(d).map((g) => [`reason-${g.ground}`, d.reasons[g.ground] ?? '']),
+    ['signer-name', d.signerName], ...addressText('signer', d.signerAddress), ['phone', d.phone], ['email', d.email],
+  ];
+  for (const [id, text] of printed) for (const message of unprintableProblem(text)) add(id, message);
+  return p;
 }
 
 function build(d: Data, paid: boolean) {
@@ -121,7 +129,7 @@ function build(d: Data, paid: boolean) {
 
 function GroundPicker({ type, d, toggle }: { type: string; d: Data; toggle: (g: string) => void }) {
   return (
-    <fieldset>
+    <fieldset aria-describedby="grounds-error">
       <legend className="font-bold text-lg mb-2 capitalize">{type} grounds</legend>
       <ul className="space-y-2">
         {GROUNDS.filter((g) => g.type === type).map((g) => {
@@ -129,7 +137,7 @@ function GroundPicker({ type, d, toggle }: { type: string; d: Data; toggle: (g: 
           return (
             <li key={g.ground} className={`border-2 p-3 ${on ? 'border-[#1d70b8] bg-blue-50' : 'border-gray-200'}`}>
               <label className="flex items-start gap-3 cursor-pointer">
-                <input type="checkbox" className="w-6 h-6 mt-0.5 shrink-0" checked={on} onChange={() => toggle(g.ground)} />
+                <input type="checkbox" name="grounds" className="w-6 h-6 mt-0.5 shrink-0" checked={on} onChange={() => toggle(g.ground)} />
                 <span>
                   <strong>Ground {g.ground}: {g.title}</strong>
                   <span className="block text-sm text-gray-700">Notice: {g.noticePeriod}</span>
@@ -146,17 +154,20 @@ function GroundPicker({ type, d, toggle }: { type: string; d: Data; toggle: (g: 
 
 export default function Form3ATool() {
   const [d, setD] = useState<Data>(initial);
+  const { left, handlers } = useLeftFields();
   const set = <K extends keyof Data>(k: K) => (v: Data[K]) => setD((prev) => ({ ...prev, [k]: v }));
   const toggle = (g: string) =>
     setD((prev) => ({ ...prev, grounds: prev.grounds.includes(g) ? prev.grounds.filter((x) => x !== g) : [...prev.grounds, g] }));
 
   const min = minCourtDate(d);
-  const problems = problemsFor(d);
+  const fieldProblems = problemsFor(d);
+  const problems = [...new Set(fieldProblems.map(([, message]) => message))];
   // A payment covers one property, so fixing a typo in a name or address line doesn't ask to pay again.
   const fingerprint = d.property.postcode.replace(/\s+/g, '').toUpperCase();
 
   return (
-    <div className="space-y-6" data-clarity-mask="True">
+    <FieldProblems value={fieldProblems.filter(([id]) => id in left)}>
+    <div className="space-y-6" data-clarity-mask="True" {...handlers}>
       <Section title="1. Tenant and property">
         <TextField id="tenants" label="Full name of every tenant" hint="Write every person named as a tenant on the tenancy agreement, exactly as written there. Missing a joint tenant can make the notice invalid. One name per line." multiline value={d.tenants} onChange={set('tenants')} />
         <AddressFields id="property" legend="Address of the property" hint="The home you want to get back." value={d.property} onChange={set('property')} />
@@ -169,6 +180,7 @@ export default function Form3ATool() {
         </p>
         <GroundPicker type="mandatory" d={d} toggle={toggle} />
         <GroundPicker type="discretionary" d={d} toggle={toggle} />
+        <FieldError id="grounds" />
       </Section>
 
       {d.grounds.length > 0 && (
@@ -237,5 +249,6 @@ export default function Form3ATool() {
         problems={problems}
       />
     </div>
+    </FieldProblems>
   );
 }

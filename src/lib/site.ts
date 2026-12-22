@@ -12,6 +12,8 @@ export const site = {
   email: "navnitrai5389@gmail.com",
   phone: "+91 7355087072", // TODO e.g. "+44 20 1234 5678"
   address: "khadda, district kushinagar, Uttar Pradesh, India 274802", // TODO optional postal address
+  // The same address in parts, for search engines. Change both together.
+  postalAddress: { streetAddress: "khadda, district kushinagar", addressRegion: "Uttar Pradesh", postalCode: "274802", addressCountry: "IN" },
 
   // Legal entity shown in the footer and legal pages
   legalName: "easy-forms.uk", // TODO e.g. "Example Ltd" (falls back to site name)

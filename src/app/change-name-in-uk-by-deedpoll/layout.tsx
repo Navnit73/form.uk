@@ -4,7 +4,7 @@ import { service } from '@/lib/services';
 
 const S = service('deed-poll');
 const title = 'UK Deed Poll Template — Change Your Name Online';
-const description = `Fill in our UK deed poll template to change your name in England and Wales. Free preview, ${formatPrice(S.pricePence)} PDF, accepted by HM Passport Office and DVLA.`;
+const description = `Fill in our UK deed poll template to change your name in England and Wales. Free preview, ${formatPrice(S.pricePence)} PDF to print, sign and use as evidence of your new name.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

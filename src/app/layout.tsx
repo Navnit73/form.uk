@@ -29,14 +29,7 @@ export const metadata: Metadata = {
   description: site.description,
   authors: site.author.name ? [{ name: site.author.name, url: site.author.linkedin || undefined }] : undefined,
 
-  alternates: {
-    canonical: "/",
-    // hreflang — tells Google this page targets British English speakers
-    languages: {
-      "en-GB": "/",
-      "x-default": "/",
-    },
-  },
+  // No canonical here: pages inherit it, so one that forgot its own would claim to be a copy of the home page.
 
   robots: {
     index: true,
@@ -137,7 +130,7 @@ export default function RootLayout({
             url: site.url,
             email: site.email,
             telephone: site.phone || undefined,
-            address: site.address || undefined,
+            address: site.address ? { "@type": "PostalAddress", ...site.postalAddress } : undefined,
             description: site.description,
             areaServed: { "@type": "Country", name: "United Kingdom", identifier: "GB" },
             founder: site.author.name

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import PdfCheckout from '@/components/PdfCheckout';
-import { AddressFields, Section, SelectField, TextField, addressProblems, emptyAddress, type Address } from '@/components/forms/Fields';
+import { AddressFields, FieldProblems, Section, SelectField, TextField, addressProblems, addressText, emptyAddress, isEmail, useLeftFields, type Address, type Problem } from '@/components/forms/Fields';
 import { fillOfficialForm, postcodeBoxes, unprintableProblem } from '@/lib/pdf';
 import { RENT_FREQUENCIES, checkRentStart, earliestRentStart, toFormDate, toLongDate, type RentFrequency } from '@/lib/rentDates';
 
@@ -18,7 +18,6 @@ type ChargeKey = (typeof CHARGES)[number][0];
 const money = (v: string) => v.replace(/[£,\s]/g, '');
 const isMoney = (v: string) => /^\d+(\.\d{1,2})?$/.test(money(v));
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
-const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 const initial = {
   tenants: '',
@@ -48,58 +47,73 @@ const initial = {
 };
 type Data = typeof initial;
 
-function problemsFor(d: Data): string[] {
-  const p: string[] = [];
-  if (!d.tenants.trim()) p.push('Enter the name of every tenant.');
-  p.push(...addressProblems(d.property, 'property'));
-  if (!d.landlordName.trim()) p.push("Enter the landlord's name.");
-  p.push(...addressProblems(d.landlordAddress, "landlord's address"));
+/** `badDates`: ids of date fields holding a half-typed or impossible date, which the browser reports as blank. */
+function problemsFor(d: Data, badDates: Record<string, boolean>): Problem[] {
+  const p: Problem[] = [];
+  const add = (id: string, message: string) => p.push([id, message]);
+  if (!d.tenants.trim()) add('tenants', 'Enter the name of every tenant.');
+  p.push(...addressProblems('property', d.property, 'property'));
+  if (!d.landlordName.trim()) add('landlord-name', "Enter the landlord's name.");
+  p.push(...addressProblems('landlord', d.landlordAddress, "landlord's address"));
   if (d.hasAgent) {
-    if (!d.agentName.trim()) p.push("Enter the agent's name.");
-    p.push(...addressProblems(d.agentAddress, "agent's address"));
+    if (!d.agentName.trim()) add('agent-name', "Enter the agent's name.");
+    p.push(...addressProblems('agent', d.agentAddress, "agent's address"));
   }
-  if (d.landlordEmail.trim() && !isEmail(d.landlordEmail)) p.push("Enter a valid email address for the landlord, or leave it blank.");
-  if (d.hasAgent && d.agentEmail.trim() && !isEmail(d.agentEmail)) p.push("Enter a valid email address for the agent, or leave it blank.");
-  if (!isMoney(d.currentRent) || Number(money(d.currentRent)) <= 0) p.push('Enter the current rent as an amount, for example 950.00.');
-  if (!isMoney(d.newRent) || Number(money(d.newRent)) <= 0) p.push('Enter the proposed new rent as an amount.');
+  if (d.landlordEmail.trim() && !isEmail(d.landlordEmail)) add('landlord-email', 'Enter a valid email address for the landlord, or leave it blank.');
+  if (d.hasAgent && d.agentEmail.trim() && !isEmail(d.agentEmail)) add('agent-email', 'Enter a valid email address for the agent, or leave it blank.');
+  if (!isMoney(d.currentRent) || Number(money(d.currentRent)) <= 0) add('current-rent', 'Enter the current rent as an amount, for example 950.00.');
+  if (!isMoney(d.newRent) || Number(money(d.newRent)) <= 0) add('new-rent', 'Enter the proposed new rent as an amount.');
   else if (isMoney(d.currentRent) && Number(money(d.newRent)) <= Number(money(d.currentRent)))
-    p.push('The proposed new rent must be higher than the current rent. Form 4A is only for rent increases.');
-  if (!isDate(d.tenancyStart)) p.push('Enter the date the tenancy started.');
-  if (!isDate(d.served)) p.push('Enter the date the tenant will receive the notice.');
-  if (!isDate(d.newRentStart)) p.push('Choose the date the new rent starts.');
+    add('new-rent', 'The proposed new rent must be higher than the current rent. Form 4A is only for rent increases.');
+  if (!isDate(d.tenancyStart)) add('tenancy-start', 'Enter the date the tenancy started.');
+  if (d.lastIncrease ? !isDate(d.lastIncrease) : badDates['last-increase'])
+    add('last-increase', 'Enter a real date for the most recent rent increase, or clear it if there was none.');
+  if (d.firstIncreaseAfter2003 ? !isDate(d.firstIncreaseAfter2003) : badDates['first-2003'])
+    add('first-2003', 'Enter a real date for the first rent increase after 11 February 2003, or clear it if there was none.');
+  if (!isDate(d.served)) add('served', 'Enter the date the tenant will receive the notice.');
+  if (!isDate(d.newRentStart)) add('new-rent-start', 'Choose the date the new rent starts.');
   // ISO "YYYY-MM-DD" strings compare correctly as plain strings.
   if (isDate(d.tenancyStart) && isDate(d.served) && d.served < d.tenancyStart)
-    p.push('The notice date must be on or after the date the tenancy started.');
+    add('served', 'The notice date must be on or after the date the tenancy started.');
   if (isDate(d.lastIncrease)) {
-    if (isDate(d.tenancyStart) && d.lastIncrease < d.tenancyStart) p.push('The most recent rent increase must be on or after the date the tenancy started.');
-    if (isDate(d.served) && d.lastIncrease > d.served) p.push('The most recent rent increase must be before the date the tenant receives this notice.');
+    if (isDate(d.tenancyStart) && d.lastIncrease < d.tenancyStart) add('last-increase', 'The most recent rent increase must be on or after the date the tenancy started.');
+    if (isDate(d.served) && d.lastIncrease > d.served) add('last-increase', 'The most recent rent increase must be before the date the tenant receives this notice.');
   }
   if (isDate(d.firstIncreaseAfter2003)) {
-    if (d.firstIncreaseAfter2003 <= '2003-02-11') p.push('The first rent increase after 11 February 2003 must be after that date. Leave it blank if there was none.');
-    if (!d.lastIncrease) p.push('You gave a first increase after 11 February 2003, so also enter the date of the most recent rent increase.');
-    else if (d.firstIncreaseAfter2003 > d.lastIncrease) p.push('The first increase after 11 February 2003 cannot be later than the most recent increase.');
+    if (d.firstIncreaseAfter2003 <= '2003-02-11') add('first-2003', 'The first rent increase after 11 February 2003 must be after that date. Leave it blank if there was none.');
+    if (!d.lastIncrease) add('first-2003', 'You gave a first increase after 11 February 2003, so also enter the date of the most recent rent increase.');
+    else if (d.firstIncreaseAfter2003 > d.lastIncrease) add('first-2003', 'The first increase after 11 February 2003 cannot be later than the most recent increase.');
   }
   if (isDate(d.dateSigned) && isDate(d.served) && d.dateSigned > d.served)
-    p.push('The date of signing must be on or before the date the tenant receives the notice.');
+    add('date-signed', 'The date of signing must be on or before the date the tenant receives the notice.');
   if (isDate(d.tenancyStart) && isDate(d.served) && isDate(d.newRentStart))
-    p.push(...checkRentStart(rentInput(d), d.newRentStart));
+    for (const message of checkRentStart(rentInput(d), d.newRentStart)) add('new-rent-start', message);
   for (const [k, label] of CHARGES) {
-    for (const v of [d.charges[k].now, d.charges[k].proposed])
-      if (v.trim().toLowerCase() !== 'nil' && !isMoney(v)) p.push(`${label}: write "nil" or an amount.`);
+    for (const which of ['now', 'proposed'] as const) {
+      const v = d.charges[k][which];
+      if (v.trim().toLowerCase() !== 'nil' && !isMoney(v)) add(`${k}-${which}`, `${label}: write "nil" or an amount.`);
+    }
   }
-  if (d.signer === 'agent' && !d.hasAgent) p.push("You chose the agent as signer: tick 'A letting agent is acting for the landlord' and add their details.");
-  if (!d.printName.trim()) p.push('Enter the name of the person signing.');
-  if (!isDate(d.dateSigned)) p.push('Enter the date of signing.');
-  p.push(...unprintableProblem(d));
-  return [...new Set(p)];
+  if (d.signer === 'agent' && !d.hasAgent) add('signer', "You chose the agent as signer: tick 'A letting agent is acting for the landlord' and add their details.");
+  if (!d.printName.trim()) add('print-name', 'Enter the name of the person signing.');
+  if (!isDate(d.dateSigned)) add('date-signed', 'Enter the date of signing.');
+  // Every free-text answer that gets printed; the rest are already limited to amounts and dates.
+  const printed = [
+    ['tenants', d.tenants], ...addressText('property', d.property),
+    ['landlord-name', d.landlordName], ...addressText('landlord', d.landlordAddress), ['landlord-phone', d.landlordPhone], ['landlord-email', d.landlordEmail],
+    ...(d.hasAgent ? [['agent-name', d.agentName], ...addressText('agent', d.agentAddress), ['agent-phone', d.agentPhone], ['agent-email', d.agentEmail]] : []),
+    ['print-name', d.printName],
+  ];
+  for (const [id, text] of printed) for (const message of unprintableProblem(text)) add(id, message);
+  return p;
 }
 
 const rentInput = (d: Data) => ({
   served: d.served,
   tenancyStart: d.tenancyStart,
   frequency: d.frequency,
-  lastIncrease: d.lastIncrease || undefined,
-  firstIncreaseAfter2003: d.firstIncreaseAfter2003 || undefined,
+  lastIncrease: isDate(d.lastIncrease) ? d.lastIncrease : undefined,
+  firstIncreaseAfter2003: isDate(d.firstIncreaseAfter2003) ? d.firstIncreaseAfter2003 : undefined,
 });
 
 const fmtMoney = (v: string) => (v.trim().toLowerCase() === 'nil' ? 'nil' : Number(money(v)).toFixed(2));
@@ -149,18 +163,22 @@ function build(d: Data, paid: boolean) {
 
 export default function Form4ATool() {
   const [d, setD] = useState<Data>(initial);
+  // The signer starts out valid, so its error can show as soon as the choice is made.
+  const { left, handlers } = useLeftFields({ signer: false });
   const set = <K extends keyof Data>(k: K) => (v: Data[K]) => setD((prev) => ({ ...prev, [k]: v }));
   const setCharge = (k: ChargeKey, which: 'now' | 'proposed') => (v: string) =>
     setD((prev) => ({ ...prev, charges: { ...prev.charges, [k]: { ...prev.charges[k], [which]: v } } }));
 
   const earliest = isDate(d.tenancyStart) && isDate(d.served) ? earliestRentStart(rentInput(d)) : null;
-  const problems = problemsFor(d);
+  const fieldProblems = problemsFor(d, left);
+  const problems = [...new Set(fieldProblems.map(([, message]) => message))];
   // A payment covers one property, so fixing a typo in a name or address line doesn't ask to pay again.
   const fingerprint = d.property.postcode.replace(/\s+/g, '').toUpperCase();
   const freqOptions = RENT_FREQUENCIES.map((f) => ({ value: f, label: `Per ${f}` }));
 
   return (
-    <div className="space-y-6" data-clarity-mask="True">
+    <FieldProblems value={fieldProblems.filter(([id]) => id in left)}>
+    <div className="space-y-6" data-clarity-mask="True" {...handlers}>
       <Section title="1. Tenant and property">
         <TextField id="tenants" label="Full name of every tenant" hint="Write every person named as a tenant on the tenancy agreement, exactly as written there. One name per line." multiline value={d.tenants} onChange={set('tenants')} />
         <AddressFields id="property" legend="Address of the property" hint="The home you rent out to the tenant." value={d.property} onChange={set('property')} />
@@ -260,5 +278,6 @@ export default function Form4ATool() {
         />
       </div>
     </div>
+    </FieldProblems>
   );
 }

@@ -25,7 +25,7 @@ function Choice({ f, options, value, onChange }: { f: AaField; options: string[]
         {options.map((o) => (
           <label key={o} className="flex items-center gap-2 cursor-pointer">
             <input type="radio" name={htmlId(f.name)} className="w-6 h-6" checked={value === o} onChange={() => onChange(o)} />
-            {o}
+            {f.optionLabels?.[o] ?? o}
           </label>
         ))}
       </div>
@@ -68,9 +68,9 @@ function Question({ q, a, set }: { q: AaQuestion; a: Answers; set: (name: string
   const fields = q.fields.filter((f) => shows(a, f.when));
   return (
     <section className="border-t border-gray-300 pt-5 space-y-3" aria-labelledby={`aa-q${q.q}`}>
-      <h4 id={`aa-q${q.q}`} className="text-lg font-bold">
+      <h3 id={`aa-q${q.q}`} className="text-lg font-bold">
         Question {q.q}: {q.title}
-      </h4>
+      </h3>
       <div className="bg-[#f3f2f1] border-l-4 border-[#1d70b8] p-3 text-base">
         <p className="font-bold text-sm text-[#1d70b8] mb-0.5">In plain English</p>
         <p>{q.explanation}</p>

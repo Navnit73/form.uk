@@ -297,7 +297,7 @@ export default function PreviewPage() {
           {/* Share Widget */}
           <ShareWidget
             title="I just created my official UK Deed Poll in 2 minutes!"
-            description="Legally valid UK deed poll generator accepted by HM Passport Office, DVLA, and banks."
+            description="Fill in a UK deed poll template online, preview it free, then print and sign it."
           />
         </div>
       )}

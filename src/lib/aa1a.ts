@@ -1,4 +1,5 @@
 import type { PDFDocument, PDFFont, PDFForm } from 'pdf-lib';
+import { Temporal } from 'temporal-polyfill';
 import { fillMultiline } from './pdf';
 import QUESTIONS from './aa1a.json';
 
@@ -12,7 +13,9 @@ export type AaField = {
   kind: 'yesno' | 'choice' | 'tick' | 'text' | 'long' | 'number' | 'date' | 'nino' | 'sortcode' | 'postcode';
   label: string;
   hint?: string;
-  options?: string[];
+  options?: string[]; // the PDF's own box names, so its typos must stay
+  optionLabels?: Record<string, string>; // what to show instead, where a box name is unclear
+  max?: number;
   on?: string;
   no?: string; // yes/no asked as two separate boxes: name = Yes box, no = No box
   when?: Cond[];
@@ -56,19 +59,33 @@ const NINO = /^[A-Z]{2}\d{6}[A-D]$/;
 export const normNino = (v: string) => v.replace(/\s+/g, '').toUpperCase();
 const str = (a: Answers, n: string) => String(value(a, n)).trim();
 
-export function aa1aProblems(a: Answers): string[] {
+/** Pensions Act 2014: 66, rising a month at a time to 67 for people born from 6 April 1960 to 5 March 1961. */
+export function statePensionDate(dob: string): string {
+  const born = Temporal.PlainDate.from(dob);
+  const months = dob < '1960-04-06' ? 0 : Math.min(12, Temporal.PlainDate.from('1960-04-06').until(born, { largestUnit: 'months' }).months + 1);
+  // shortcut: stops at 67, add the rise to 68 before 2044 (people born from 6 April 1977).
+  return born.add({ years: 66, months }).toString();
+}
+
+export function aa1aProblems(a: Answers, today = Temporal.Now.plainDateISO().toString()): string[] {
   const p: string[] = [];
   if (!value(a, '01_03')) p.push('Question 1: say whether you are claiming under the special rules.');
   if (!str(a, '01-01i')) p.push('Question 2: enter your surname.');
   if (!str(a, '01-01i 2')) p.push('Question 2: enter your first name.');
   if (!NINO.test(normNino(str(a, '01-02NINO')))) p.push('Question 3: enter a National Insurance number like QQ123456C.');
-  if (!str(a, '01-03Date')) p.push('Question 4: enter your date of birth.');
+  const dob = str(a, '01-03Date');
+  if (!dob) p.push('Question 4: enter your date of birth.');
+  else if (!/^\d{4}-/.test(dob) || dob < '1900') p.push('Question 4: check the year in your date of birth.');
+  else if (statePensionDate(dob) > today)
+    p.push(`Question 4: you can only claim once you reach State Pension age. With this date of birth, that is on ${ukDate(statePensionDate(dob))}.`);
   if (!str(a, '01-05line1') || !str(a, '01-05line4')) p.push('Question 6: enter your address and postcode.');
   for (const { q, f } of visibleFields(a)) {
     const v = str(a, f.name);
     if (f.kind === 'nino' && f.name !== '01-02NINO' && v && !NINO.test(normNino(v))) p.push(`Question ${q.q}: "${f.label}" should look like QQ123456C.`);
     if (f.kind === 'sortcode' && v && v.replace(/\D/g, '').length !== 6) p.push('Question 52: the sort code should have 6 numbers.');
     if (f.kind === 'number' && v && !/^\d+$/.test(v)) p.push(`Question ${q.q}: "${f.label}" should be a number.`);
+    else if (f.max && Number(v) > f.max) p.push(`Question ${q.q}: enter a number from 0 to ${f.max}.`);
+    if (f.name === '340' && v && !/^\d{6,10}$/.test(v.replace(/[\s-]/g, ''))) p.push('Question 53: the account number should be 6 to 10 numbers (most have 8).');
   }
   return [...new Set(p)];
 }
